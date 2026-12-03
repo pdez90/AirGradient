@@ -1,0 +1,10 @@
+study,place_years,homes,correction,published,airgradient
+"Wallace et al. 2022, Indoor Air","Washington, Oregon and California, 2017–2021","4,171 indoor PurpleAir sites",ALT-CF3,"Infiltration factor median 0.24 (IQR 0.13–0.40), indoor-generated share 0.48–0.52","North America 0.12 (night-time slopes), 0.17 (distributed lag)"
+"Bi et al. 2021, Environ. Pollut.","California, 2018–2020","91 sites, 41 of them homes",Particle-count conversion,"Infiltration factor median 0.24 (0.15–0.34), indoor-generated share 42%",As above
+"Wallace and Ott 2023, Sensors","San Francisco Bay Area, 2017–2022",5 homes,ALT-CF3,"Infiltration factor 0.08–0.36, 0.14 in December–May and 0.34 in June–November at one home",North America 0.07 on cold nights and 0.12 on warm nights
+"Vu et al. 2022, Build. Environ.","London, 2016–2018",72 homes,Per-sensor calibration,"Infiltration factor 0.53 cold season and 0.74 warm season, air change rate 0.6 per hour","Europe 0.19 cold nights and 0.49 warm nights, air change rate 0.30 per hour"
+"Nourani et al. 2026, Atmos. Environ.","Santiago, Chile, 2021–2022",60 houses and apartments,Local calibration,Infiltration factor close to 0.83,No comparable homes
+"Lu et al. 2025, ACS EST Air","Los Angeles, January 2025",50 indoor and outdoor pairs,EPA,Median hourly indoor/outdoor ratio 0.66 without fire and 0.29 during the fires,North America 0.51 on clear days and 0.18 on smoke days (paired homes)
+"O’Dell et al. 2023, Environ. Res.: Health","Western United States, 2020","1,264 indoor and outdoor pairs",EPA,"Indoor PM2.5 82% higher on smoke days, 2.1 µg/m³ more indoors per 10 µg/m³ outdoors","North America +4%, 2.4 µg/m³ per 10 µg/m³"
+"Teigen et al. 2026, Environ. Res. Commun.","King County, Washington, 2023–2024","36 homes, all given air cleaners",EPA quality control,Smoke events raised indoor PM2.5 by 73%,Not computed the same way
+"Rosofsky et al. 2019, J. Expo. Sci. Environ. Epidemiol.","Massachusetts, 2009–2010 (model)",All residential parcels,None (model),Air change rate median 0.74 per hour in winter (0.67 for single-family homes) and 0.36 in summer,North America 0.29 per hour (winter CO2 decays)

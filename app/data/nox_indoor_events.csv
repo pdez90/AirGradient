@@ -1,0 +1,6 @@
+"event","hours","pct_nox_ge3"
+"humidity rise, no PM peak, no CO2 jump",9118,9.55
+"temperature rise, no PM peak, no CO2 jump",57232,6.24
+"CO2 rise >= 200 ppm, no PM peak (people arriving)",278980,11.64
+"quiet hours (no PM, RH, temperature or CO2 change)",2667862,2.44
+"indoor PM peaks (cooking and other sources)",290201,13.65

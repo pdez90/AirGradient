@@ -1,0 +1,12 @@
+"by","level","homes","cold_co2_night","n_cold_co2_night","aer","n_aer","finf_cold","n_finf_cold","finf_warm","n_finf_warm"
+"urbanicity","rural",30,718,9,0.28,9,0.16,7,0.04,7
+"urbanicity","suburban",34,634,10,0.33,10,0.02,8,0.2,13
+"urbanicity","urban core",99,604,37,0.27,38,0.05,34,0.15,64
+"income_group","< $75k CAD",43,583,17,0.31,16,0.06,12,0.16,18
+"income_group","> $110k",48,686,19,0.28,20,0.07,19,0.12,28
+"income_group","$75-110k",69,622,17,0.28,18,0.07,15,0.2,35
+"age_group","mostly 1981 or later",84,666,29,0.27,31,0.02,28,0.14,44
+"age_group","mostly pre-1981",79,615,27,0.3,26,0.09,21,0.15,40
+"detached_group","< 50% detached",86,600,32,0.3,32,0.08,28,0.2,49
+"detached_group","> 80% detached",48,698,16,0.26,17,0.02,13,0.07,23
+"detached_group","50-80%",29,692,8,0.3,8,0.06,8,0.14,12

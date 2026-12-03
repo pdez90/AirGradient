@@ -1,0 +1,17 @@
+"version","region","homes","outdoor","temp","protection_ratio","pct_ratio_le_0.8","excess","co2"
+"EPA on ATM, compensated RH","Europe",126,17.5,24.5,1.37,19,2.64,0.9
+"EPA on ATM, compensated RH","North America",428,22.3,25.1,0.97,37,-0.1,36.1
+"EPA on ATM, compensated RH","Oceania",11,16.1,17.1,1.26,9,0.56,96.4
+"EPA on ATM, compensated RH","Southeast Asia",23,22.1,29.5,1.06,13,1.08,11.7
+"EPA on ATM, raw RH","Europe",155,17.5,24.1,1.38,18,2.39,10.4
+"EPA on ATM, raw RH","North America",437,20.7,25.1,0.98,36,0.02,33.5
+"EPA on ATM, raw RH","Oceania",15,18,17.1,1.22,27,0.52,37.8
+"EPA on ATM, raw RH","Southeast Asia",23,22.4,29.5,1.06,9,1.18,11.7
+"EPA on CF=1 approx., raw RH","Europe",166,18.9,23.4,1.35,16,2.19,7.4
+"EPA on CF=1 approx., raw RH","North America",442,22.2,25.2,0.9,42,-0.3,31.2
+"EPA on CF=1 approx., raw RH","Oceania",17,22.9,17.1,1.25,29,1.28,33.2
+"EPA on CF=1 approx., raw RH","Southeast Asia",22,28.5,29.5,1.09,14,1.02,10.3
+"Raw ATM (no correction)","Europe",218,20.8,23.8,1.61,11,4.33,2.8
+"Raw ATM (no correction)","North America",466,22.1,25.4,1.05,33,0.21,23.7
+"Raw ATM (no correction)","Oceania",19,18.2,16.9,1.45,19,0.84,15.4
+"Raw ATM (no correction)","Southeast Asia",23,34.7,29.5,1.06,10,1.59,6.6

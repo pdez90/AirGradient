@@ -1,0 +1,5 @@
+"province","homes","ag_da_median_income","province_median_income","ag_da_pct_detached","province_pct_detached","ag_da_pct_renter","province_pct_renter","ag_da_pct_pre1981","province_pct_pre1981","pct_homes_rural","pct_homes_urban_core"
+"ON",69,104000,91000,56,54,14,31,46,49,16,66
+"BC",52,90000,85000,42,42,29,33,51,40,16,58
+"QC",24,73000,72500,12,45,42,40,68,53,9,68
+"AB",11,94000,96000,48,61,34,28,53,37,0,71

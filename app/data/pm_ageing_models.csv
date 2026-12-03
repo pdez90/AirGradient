@@ -1,0 +1,6 @@
+"model","design","sensors","sensor_months","estimate","lo95","hi95","p","unit"
+"A","Within-sensor (sensor FE + season)",32,528,-5.57,-17.18,7.67,0.38,"% change in raw/reference ratio per year"
+"B","Within-time (calendar-month FE)",42,554,13.11,0.25,27.61,0.046,"% change in raw/reference ratio per year"
+"C","Within-sensor, never-failed sensors",27,435,-2.94,-12.01,7.06,0.54,"% change in raw/reference ratio per year"
+"D","Within-sensor, share of zero hours",32,528,0.78,-0.79,2.36,0.32,"percentage points per year"
+"E","Within-sensor + step at Jan 2025",32,528,-16.59,-31.63,1.76,0.072,"% change in raw/reference ratio per year"

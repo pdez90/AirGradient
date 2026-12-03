@@ -1,0 +1,31 @@
+"version","region","homes_cold","indoor_cold","homes_warm","indoor_warm","cold_minus_warm_within_home","io_cold","io_warm"
+"EPA on ATM, compensated RH","North America",304,2.95,1073,1.98,0.75,0.45,0.3
+"EPA on ATM, raw RH","North America",304,2.95,1073,1.98,0.75,0.38,0.36
+"EPA on ATM, raw RH, zero hours removed","North America",166,4.59,846,2.95,1.14,0.38,0.27
+"EPA on CF=1 approx., raw RH","North America",304,2.95,1073,1.99,0.75,0.37,0.35
+"Raw ATM (no correction)","North America",304,0.19,1074,1.31,-0.28,,0.13
+"EPA on ATM, compensated RH","Europe",175,3.19,343,3.15,0.52,0.27,0.81
+"EPA on ATM, raw RH","Europe",175,3.19,343,3.15,0.52,0.25,0.64
+"EPA on ATM, raw RH, zero hours removed","Europe",155,4.62,325,3.68,1.14,0.23,0.57
+"EPA on CF=1 approx., raw RH","Europe",175,3.23,343,3.18,0.52,0.19,0.64
+"Raw ATM (no correction)","Europe",175,2.76,343,3.79,-0.16,0.22,0.71
+"EPA on ATM, compensated RH","Southeast Asia",0,,62,4.09,,,0.73
+"EPA on ATM, raw RH","Southeast Asia",0,,62,4.09,,,0.66
+"EPA on ATM, raw RH, zero hours removed","Southeast Asia",0,,60,5.76,,,0.56
+"EPA on CF=1 approx., raw RH","Southeast Asia",0,,62,4.23,,,0.62
+"Raw ATM (no correction)","Southeast Asia",0,,62,8.2,,,0.63
+"EPA on ATM, compensated RH","Other Asia",3,,25,2.6,,,0.5
+"EPA on ATM, raw RH","Other Asia",3,,25,2.6,,,0.47
+"EPA on ATM, raw RH, zero hours removed","Other Asia",0,,21,3.04,,,0.48
+"EPA on CF=1 approx., raw RH","Other Asia",3,,25,2.6,,,0.43
+"Raw ATM (no correction)","Other Asia",3,,25,2.6,,,0.43
+"EPA on ATM, compensated RH","Oceania",10,2.39,31,1.48,0.9,,
+"EPA on ATM, raw RH","Oceania",10,2.39,31,1.48,0.9,0.21,
+"EPA on ATM, raw RH, zero hours removed","Oceania",4,,21,2.33,,,
+"EPA on CF=1 approx., raw RH","Oceania",10,2.39,31,1.5,0.9,0.16,
+"Raw ATM (no correction)","Oceania",10,2.01,31,0.75,-0.01,0.24,
+"EPA on ATM, compensated RH","Other",1,,23,5.89,,,0.5
+"EPA on ATM, raw RH","Other",1,,23,5.89,,,0.57
+"EPA on ATM, raw RH, zero hours removed","Other",1,,19,7.33,,,0.49
+"EPA on CF=1 approx., raw RH","Other",1,,23,6.05,,,0.51
+"Raw ATM (no correction)","Other",1,,23,10.2,,,0.5

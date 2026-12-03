@@ -1,0 +1,33 @@
+"version","outcome","region","estimate","lo","hi","home_days","homes","episodes"
+"EPA on ATM, compensated RH","log protection ratio (smoke-day indoor / expected)","Europe",0.334,0.265,0.405,26471,777,552
+"EPA on ATM, compensated RH","log protection ratio (smoke-day indoor / expected)","Oceania",0.269,0.172,0.364,26471,777,552
+"EPA on ATM, compensated RH","log protection ratio (smoke-day indoor / expected)","Other Asia",0.387,0.258,0.512,26471,777,552
+"EPA on ATM, compensated RH","log protection ratio (smoke-day indoor / expected)","Southeast Asia",-0.044,-0.175,0.054,26471,777,552
+"EPA on ATM, compensated RH","indoor CO2 anomaly (ppm)","Europe",-21.62,-33.974,-6.383,26780,778,548
+"EPA on ATM, compensated RH","indoor CO2 anomaly (ppm)","Oceania",-20.685,-38.322,1.113,26780,778,548
+"EPA on ATM, compensated RH","indoor CO2 anomaly (ppm)","Other Asia",-44.964,-71.3,-11.434,26780,778,548
+"EPA on ATM, compensated RH","indoor CO2 anomaly (ppm)","Southeast Asia",-65.984,-86.798,-44.453,26780,778,548
+"EPA on ATM, raw RH","log protection ratio (smoke-day indoor / expected)","Europe",0.329,0.241,0.395,26445,777,552
+"EPA on ATM, raw RH","log protection ratio (smoke-day indoor / expected)","Oceania",0.299,0.201,0.394,26445,777,552
+"EPA on ATM, raw RH","log protection ratio (smoke-day indoor / expected)","Other Asia",0.404,0.279,0.549,26445,777,552
+"EPA on ATM, raw RH","log protection ratio (smoke-day indoor / expected)","Southeast Asia",-0.073,-0.211,0.029,26445,777,552
+"EPA on ATM, raw RH","indoor CO2 anomaly (ppm)","Europe",-21.647,-37.46,-6.586,26780,778,548
+"EPA on ATM, raw RH","indoor CO2 anomaly (ppm)","Oceania",-20.537,-39.989,-0.539,26780,778,548
+"EPA on ATM, raw RH","indoor CO2 anomaly (ppm)","Other Asia",-47.15,-75.804,-11.977,26780,778,548
+"EPA on ATM, raw RH","indoor CO2 anomaly (ppm)","Southeast Asia",-66.489,-83.763,-44.492,26780,778,548
+"EPA on CF=1 approx., raw RH","log protection ratio (smoke-day indoor / expected)","Europe",0.367,0.277,0.44,26418,777,552
+"EPA on CF=1 approx., raw RH","log protection ratio (smoke-day indoor / expected)","Oceania",0.289,0.185,0.398,26418,777,552
+"EPA on CF=1 approx., raw RH","log protection ratio (smoke-day indoor / expected)","Other Asia",0.567,0.43,0.719,26418,777,552
+"EPA on CF=1 approx., raw RH","log protection ratio (smoke-day indoor / expected)","Southeast Asia",-0.076,-0.233,0.039,26418,777,552
+"EPA on CF=1 approx., raw RH","indoor CO2 anomaly (ppm)","Europe",-21.682,-34.359,-5.69,26780,778,548
+"EPA on CF=1 approx., raw RH","indoor CO2 anomaly (ppm)","Oceania",-21.403,-40.751,-3.135,26780,778,548
+"EPA on CF=1 approx., raw RH","indoor CO2 anomaly (ppm)","Other Asia",-45.97,-72.546,-9.162,26780,778,548
+"EPA on CF=1 approx., raw RH","indoor CO2 anomaly (ppm)","Southeast Asia",-66.917,-87.204,-44.464,26780,778,548
+"Raw ATM (no correction)","log protection ratio (smoke-day indoor / expected)","Europe",0.388,0.235,0.491,20797,675,534
+"Raw ATM (no correction)","log protection ratio (smoke-day indoor / expected)","Oceania",0.189,0.008,0.354,20797,675,534
+"Raw ATM (no correction)","log protection ratio (smoke-day indoor / expected)","Other Asia",0.361,0.156,0.556,20797,675,534
+"Raw ATM (no correction)","log protection ratio (smoke-day indoor / expected)","Southeast Asia",0.092,-0.097,0.241,20797,675,534
+"Raw ATM (no correction)","indoor CO2 anomaly (ppm)","Europe",-27.812,-42.349,-13.335,23115,704,532
+"Raw ATM (no correction)","indoor CO2 anomaly (ppm)","Oceania",1.024,-22.466,24.862,23115,704,532
+"Raw ATM (no correction)","indoor CO2 anomaly (ppm)","Other Asia",-65.491,-94.859,-32.108,23115,704,532
+"Raw ATM (no correction)","indoor CO2 anomaly (ppm)","Southeast Asia",-85.815,-108.199,-61.851,23115,704,532

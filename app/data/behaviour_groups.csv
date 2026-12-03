@@ -1,0 +1,17 @@
+"by","level","homes","finf_dl","finf_dl_smoke","finf_dl_nonsmoke","finf_warm","loss_rate","loss_rate_smoke","pct_nox_rise","indoor_generated_pm"
+"ac","AC likely",516,0.13,0.1,0.13,0.1,1.17,0.95,6.35,1.84
+"ac","no AC (hot indoors)",42,0.28,0.39,0.22,0.42,1.33,0.84,10.88,2.29
+"indoor NOx-index signature (not validated as gas cooking)","no",314,0.2,0.18,0.19,0.15,1.14,0.9,1.96,2.71
+"indoor NOx-index signature (not validated as gas cooking)","yes",135,0.25,0.21,0.19,0.19,1.17,0.99,48.21,2.3
+"purifier_like","no",331,0.21,0.21,0.19,0.2,1.09,0.9,15.42,2.29
+"purifier_like","yes",38,0.02,0.02,0.02,0.03,1.97,1.41,6.8,1.91
+"income_group","< $75k",236,0.17,0.11,0.19,0.13,1.13,0.99,2.35,1.89
+"income_group","$75-125k",472,0.16,0.14,0.18,0.13,1.18,1.03,3.64,1.95
+"income_group","> $125k",438,0.16,0.11,0.16,0.12,1.11,0.91,5.96,1.58
+"region","Midwest",247,0.11,0.07,0.06,0.08,1.13,1,1.82,1.86
+"region","Northeast",247,0.21,0.15,0.18,0.16,1.23,0.98,12.92,1.83
+"region","South",220,0.09,0.09,0.13,0.09,1.13,0.96,0,1.72
+"region","West",440,0.19,0.19,0.19,0.2,1.12,1.11,4.35,1.76
+"urbanicity","rural",148,0.13,0.07,0.13,0.05,1.11,0.91,0,2.04
+"urbanicity","suburban",518,0.14,0.11,0.15,0.1,1.1,0.88,1.89,1.8
+"urbanicity","urban core",490,0.18,0.13,0.18,0.17,1.24,1.06,11.67,1.79

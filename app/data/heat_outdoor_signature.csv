@@ -1,0 +1,7 @@
+"region","sensors","n_both","cold_pm","warm_pm","cold_eve_excess","warm_eve_excess","heating_signal","pct_signal_gt2"
+"North America",1882,837,3.9,4.9,0.04,-0.55,0.56,10
+"Europe",1252,758,9.6,5.1,1.9,-0.27,2.29,55
+"Southeast Asia",648,2,,9.8,,1.73,,
+"Other Asia",572,193,53,17.4,12.76,7.72,4.56,64
+"Oceania",130,30,4.1,2.8,2.07,-0.73,3.64,60
+"Other",517,12,5.6,8.4,0,1.13,0.86,33

@@ -1,0 +1,16 @@
+"outcome","term","estimate","se","p","n"
+"log cold night CO2","Europe",0.182,0.025,2.3e-12,559
+"log cold night CO2","Other Asia",0.028,0.083,0.74,559
+"log cold night CO2","Oceania",0.184,0.075,0.014,559
+"air change rate (/h)","Europe",0.024,0.011,0.033,574
+"air change rate (/h)","Other Asia",0.055,0.037,0.14,574
+"air change rate (/h)","Oceania",0.051,0.031,0.096,574
+"Finf cold nights","Europe",0.105,0.017,2.7e-09,442
+"Finf warm nights","Europe",0.283,0.018,2.4e-52,1278
+"Finf warm nights","Southeast Asia",0.205,0.035,1e-08,1278
+"Finf warm nights","Other Asia",0.107,0.06,0.075,1278
+"Finf warm nights","Oceania",0.168,0.051,0.0011,1278
+"Finf warm nights","Other",0.244,0.067,0.00029,1278
+"indoor PM cold - warm (ug/m3)","Europe",0.063,0.902,0.94,541
+"indoor PM cold - warm (ug/m3)","Other Asia",0.107,3.049,0.97,541
+"indoor PM cold - warm (ug/m3)","Oceania",-1.037,3.193,0.75,541

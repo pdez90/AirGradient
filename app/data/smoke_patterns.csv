@@ -1,0 +1,21 @@
+"region","homes","pattern","pct","lo","hi","median_ratio","median_co2","spearman_ratio_co2"
+"North America",475,"A lower PM, CO2 up",20.4,16.6,24,0.92,21,-0.05
+"North America",475,"B lower PM, CO2 not up",16.4,13.1,19.8,0.92,21,-0.05
+"North America",475,"C PM as expected, CO2 up",30.1,26.3,34.2,0.92,21,-0.05
+"North America",475,"D PM as expected, CO2 not up",33.1,29.3,37.1,0.92,21,-0.05
+"Europe",224,"A lower PM, CO2 up",4.9,2.4,8,1.14,11.5,-0.05
+"Europe",224,"B lower PM, CO2 not up",5.8,2.7,8.9,1.14,11.5,-0.05
+"Europe",224,"C PM as expected, CO2 up",37.1,31,43.5,1.14,11.5,-0.05
+"Europe",224,"D PM as expected, CO2 not up",52.2,46,58.5,1.14,11.5,-0.05
+"Southeast Asia",37,"A lower PM, CO2 up",5.4,0,13.5,1.01,-2,-0.25
+"Southeast Asia",37,"B lower PM, CO2 not up",8.1,0,16.2,1.01,-2,-0.25
+"Southeast Asia",37,"C PM as expected, CO2 up",21.6,10.8,35.1,1.01,-2,-0.25
+"Southeast Asia",37,"D PM as expected, CO2 not up",64.9,51.4,81.1,1.01,-2,-0.25
+"Other Asia",11,"A lower PM, CO2 up",9.1,0,27.3,1.18,21.3,-0.22
+"Other Asia",11,"B lower PM, CO2 not up",9.1,0,27.3,1.18,21.3,-0.22
+"Other Asia",11,"C PM as expected, CO2 up",45.5,18.2,72.7,1.18,21.3,-0.22
+"Other Asia",11,"D PM as expected, CO2 not up",36.4,9.1,63.6,1.18,21.3,-0.22
+"Oceania",30,"A lower PM, CO2 up",0,0,0,1.19,17.8,0.06
+"Oceania",30,"B lower PM, CO2 not up",13.3,3.3,26.7,1.19,17.8,0.06
+"Oceania",30,"C PM as expected, CO2 up",43.3,24.9,60,1.19,17.8,0.06
+"Oceania",30,"D PM as expected, CO2 not up",43.3,23.3,60,1.19,17.8,0.06

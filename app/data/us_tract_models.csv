@@ -1,0 +1,34 @@
+"outcome","term","estimate","se","p","n"
+"log cold night CO2","year_built_group1960-1979",-0.058,0.049,0.24,243
+"log cold night CO2","year_built_group1980-1999",0.012,0.049,0.81,243
+"log cold night CO2","year_built_group2000 or later",-0.014,0.062,0.82,243
+"log cold night CO2","I(share_single_detached * 10)",-0.004,0.007,0.61,243
+"log cold night CO2","I(share_heat_gas * 10)",-0.008,0.009,0.33,243
+"log cold night CO2","I(median_income/10000)",-0.006,0.003,0.065,243
+"log cold night CO2","regionNortheast",-0.026,0.048,0.59,243
+"log cold night CO2","regionSouth",-0.072,0.052,0.17,243
+"log cold night CO2","regionWest",-0.022,0.043,0.61,243
+"log cold night CO2","urbanicityurban core",-0.042,0.046,0.36,243
+"log cold night CO2","urbanicityrural",-0.013,0.056,0.82,243
+"air change rate (/h)","year_built_group1960-1979",-0.027,0.026,0.29,251
+"air change rate (/h)","year_built_group1980-1999",-0.027,0.026,0.29,251
+"air change rate (/h)","year_built_group2000 or later",-0.062,0.032,0.056,251
+"air change rate (/h)","I(share_single_detached * 10)",-0.008,0.004,0.032,251
+"air change rate (/h)","I(share_heat_gas * 10)",-0.005,0.005,0.26,251
+"air change rate (/h)","I(median_income/10000)",0.003,0.002,0.099,251
+"air change rate (/h)","regionNortheast",0.044,0.027,0.1,251
+"air change rate (/h)","regionSouth",0.006,0.029,0.84,251
+"air change rate (/h)","regionWest",0.019,0.023,0.41,251
+"air change rate (/h)","urbanicityurban core",-0.028,0.024,0.23,251
+"air change rate (/h)","urbanicityrural",0.02,0.03,0.49,251
+"infiltration Finf","year_built_group1960-1979",0.014,0.022,0.51,794
+"infiltration Finf","year_built_group1980-1999",-0.048,0.024,0.045,794
+"infiltration Finf","year_built_group2000 or later",-0.045,0.028,0.12,794
+"infiltration Finf","I(share_single_detached * 10)",-0.001,0.004,0.88,794
+"infiltration Finf","I(share_heat_gas * 10)",0,0.004,0.96,794
+"infiltration Finf","I(median_income/10000)",0.001,0.002,0.7,794
+"infiltration Finf","regionNortheast",0.05,0.025,0.046,794
+"infiltration Finf","regionSouth",0.012,0.028,0.67,794
+"infiltration Finf","regionWest",0.076,0.023,0.00083,794
+"infiltration Finf","urbanicityurban core",0.027,0.022,0.22,794
+"infiltration Finf","urbanicityrural",0,0.03,0.99,794

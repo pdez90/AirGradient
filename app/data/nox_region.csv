@@ -1,0 +1,5 @@
+"region","sensors","hours","hit","false_alarm","auc_sensor_median","pct_sensors_auc_gt_0.6"
+"United States",33,239116,0.136,0.269,0.3975,3
+"Europe",158,667171,0.107,0.245,0.409,13
+"Canada",18,90685,0.117,0.254,0.417,22
+"Other Asia",6,34210,0.124,0.17,0.529,50

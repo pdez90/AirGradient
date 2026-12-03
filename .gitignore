@@ -1,0 +1,26 @@
+# Only code and the public summary app are tracked. Everything else stays on the analyst's
+# computer: raw and derived data, API keys, logs, figures and manuscript drafts.
+/*
+!/.gitignore
+!/README.md
+!/R/
+!/app/
+
+# R/: scripts only (no keys, credentials, logs or backups)
+/R/*
+!/R/*.R
+!/R/*.py
+
+# app/: the Shiny app, its aggregated summary data and the deployment manifest
+/app/*
+!/app/app.R
+!/app/manifest.json
+!/app/data/
+/app/data/*
+!/app/data/*.csv
+!/app/data/export_info.txt
+
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store

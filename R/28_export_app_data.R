@@ -88,7 +88,9 @@ wr(rd("sensitivity/zero_hours.csv")[, c("location_type", "yr", "hours", "pct_zer
 co <- rd("co2/co2_network_offset_by_month.csv"); wr(co[, c("month", "noaa", "offset")], "co2_network_offset.csv")
 cv <- rd("co2/co2_correction_validation.csv")
 wr(data.frame(sensors = nrow(cv), median_before = median(cv$before_median), mae_before = median(cv$before_mae),
-              median_network = median(cv$network_median), mae_network = median(cv$network_mae)), "co2_beaco2n_summary.csv")
+              median_network = median(cv$network_median), mae_network = median(cv$network_mae),
+              absmed_before = median(abs(cv$before_median)), absmed_network = median(abs(cv$network_median)),
+              absmed_sensor = median(abs(cv$sensor_median)), mae_sensor = median(cv$sensor_mae)), "co2_beaco2n_summary.csv")
 nu <- rd("nox/nox_index_by_sensor.csv"); np <- rd("nox/nox_index_detection_pooled.csv"); np <- np[np$E == 10 & np$T == 3, ]
 nr <- rd("nox_global/nox_index_by_region.csv")
 nox <- rbind(data.frame(region = "United States", sensors = nrow(nu), hours = sum(nu$hours), hit = np$hit, false_alarm = np$false_alarm,

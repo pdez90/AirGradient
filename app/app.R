@@ -43,25 +43,55 @@ dt <- function(x, digits = 2, ...) {
   if (length(pcol)) d <- formatSignif(d, pcol, digits = 2)
   d
 }
-fmt <- function(x, d = 2) formatC(x, format = "f", digits = d, big.mark = ",")
+fmt <- function(x, d = 2) formatC(floor(x * 10^d + 0.5) / 10^d, format = "f", digits = d, big.mark = ",")
 note <- function(...) div(class = "text-secondary small mt-2", ...)
 card_plot <- function(title, id, ..., height = "420px") card(full_screen = TRUE, card_header(title), plotOutput(id, height = height), ...)
 card_table <- function(title, id, ...) card(full_screen = TRUE, card_header(title), DTOutput(id), ...)
+
+# page building blocks: the question, the take-home messages, and how it was done
+question <- function(...) p(class = "lead mt-3", ...)
+takeaways <- function(...) card(class = "takeaways", card_header("Key takeaways"), tags$ul(lapply(list(...), tags$li)))
+how <- function(...) accordion(open = FALSE, multiple = TRUE, class = "mb-3", ...)
+step <- function(title, ...) accordion_panel(title, ...)
+eq <- function(...) div(class = "eq", HTML(paste0(...)))
+reads <- function(...) div(class = "reads", tags$b("What this shows: "), ...)
+
+css <- "
+.navbar-brand { white-space: nowrap; }
+.lead { font-size: 1.12rem; max-width: 70rem; }
+.takeaways { border-left: 5px solid #257de0; }
+.takeaways ul { margin-bottom: 0; }
+.takeaways li { margin-bottom: .45rem; }
+.eq { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 1.08rem; background: #f4f6f8;
+      border-radius: 6px; padding: .6rem 1rem; margin: .5rem 0 .8rem 0; overflow-x: auto; }
+.reads { font-size: .93rem; margin-top: .6rem; }
+.accordion-button { font-weight: 600; }
+"
 
 # headline numbers
 net <- D$network_country
 n_mon <- sum(net$total); n_in <- sum(net$Indoor)
 n_ctry <- sum(net$country != "Other countries") + net$n_countries_pooled[net$country == "Other countries"]
-us_eval <- D$pm_eval_region[D$pm_eval_region$region == "United States", ]
+ev <- D$pm_eval_region
+ev <- ev[order(match(ev$region, c("United States", "Canada", "Europe", "Thailand", "Other Asia"))), ]
+E <- function(r, col) ev[[col]][ev$region == r]
+us_eval <- ev[ev$region == "United States", ]
 sm_mod <- D$smoke_region_models
 eu_prot <- sm_mod[sm_mod$version == "EPA on ATM, raw RH" & grepl("protection", sm_mod$outcome) & sm_mod$region == "Europe", ]
 hr <- D$heat_region
+H <- function(r, col) hr[[col]][hr$level == r]
+bc <- D$co2_beaco2n_summary
+nx <- D$nox_region
+sio <- D$smoke_paired_io
 
 # ---- UI -----------------------------------------------------------------------------------------
 ui <- page_navbar(
-  title = "AirGradient network: what consumer monitors reveal about indoor air",
+  title = "AirGradient indoor air study",
   theme = bs_theme(version = 5, bootswatch = "flatly", primary = pal[["blue"]], base_font = font_collection("system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif")),
   fillable = FALSE,
+  header = tags$head(tags$style(HTML(css))),
+
+  # ---------------------------------------------------------------------------- Overview
   nav_panel("Overview",
     layout_columns(fill = FALSE,
       value_box("Monitors analysed", fmt(n_mon, 0), paste0(fmt(n_in, 0), " indoor, in ", n_ctry, " countries"), theme = "primary"),
@@ -69,8 +99,8 @@ ui <- page_navbar(
                 paste0(us_eval$meet_epa, " of ", us_eval$sensors, " sensors meet all EPA targets"), theme = "secondary"),
       value_box("Smoke days: Europe vs North America", paste0("×", fmt(exp(eu_prot$estimate))),
                 "indoor PM2.5 relative to each home’s own clear-day level", theme = "secondary"),
-      value_box("Winter night-time CO2", paste0(fmt(hr$cold_co2_night[hr$level == "Europe"], 0), " vs ",
-                                                fmt(hr$cold_co2_night[hr$level == "North America"], 0), " ppm"),
+      value_box("Winter night-time CO2", paste0(fmt(H("Europe", "cold_co2_night"), 0), " vs ",
+                                                fmt(H("North America", "cold_co2_night"), 0), " ppm"),
                 "median home, Europe vs North America", theme = "secondary")),
     card(card_header("What this site shows"),
       p("AirGradient makes open-source air monitors that measure fine particles (PM2.5), carbon dioxide (CO2), temperature,",
@@ -78,15 +108,15 @@ ui <- page_navbar(
         "public network from 2019 to October 2026. It asks two questions. How accurate are the monitors compared with",
         "government reference monitors? And what do the indoor monitors tell us about homes during wildfire smoke and in winter?"),
       p("The monitors measure PM2.5 well once they are corrected. With the U.S. EPA correction for PurpleAir sensors, applied",
-        "with the sensor\u2019s own humidity reading as AirGradient does, PM2.5 agreed well with reference monitors in the United",
-        "States, Canada and Europe. In Thailand the corrected values read about 6.5 \u00b5g/m\u00b3 too low at all concentrations, so",
+        "with the sensor’s own humidity reading as AirGradient does, PM2.5 agreed well with reference monitors in the United",
+        "States, Canada and Europe. In Thailand the corrected values read about 6.5 µg/m³ too low at all concentrations, so",
         "data from Southeast Asia need a regional correction. We found no steady decline as sensors aged, but a few sensors",
         "failed outright, and readings across the network shifted after Plantower changed its factory calibration, which made",
         "some batches of sensors read too low in clean air."),
       p("CO2 readings are slightly low because the sensors reset their lowest reading to about 400 ppm every few days, so indoor",
         "CO2 levels should be read as lower bounds. The NOx index did not track outdoor NO2, and it cannot tell whether a home",
         "cooks with gas."),
-      p("During wildfire smoke, homes in North America and Europe responded differently. Compared with what each home\u2019s own",
+      p("During wildfire smoke, homes in North America and Europe responded differently. Compared with what each home’s own",
         "clear days would predict, European homes let in relatively more smoke than North American homes. North American homes",
         "also had more CO2 indoors on smoke days, which fits with closed windows or more time at home, although the typical",
         "North American home was only modestly protected. In winter, European homes had about 20% higher night-time CO2 than",
@@ -94,110 +124,419 @@ ui <- page_navbar(
         "particles."),
       note("The people who own these monitors chose to buy them and are mostly urban and higher-income. The results describe",
            "their homes, not the general population.")),
+    card(card_header("How to use this site"),
+      p("Each page starts with the question it answers and a short list of key takeaways. Below that, a",
+        "“How we did this” section explains the data and methods, with the equations, for readers who want the detail.",
+        "The charts and tables follow, each with a sentence on what it shows. Technical terms are explained on the About page."),
+      tags$ul(
+        tags$li(tags$b("Network: "), "where the monitors are and who owns them."),
+        tags$li(tags$b("PM2.5 accuracy: "), "how well the particle readings match government reference monitors, and whether sensors age."),
+        tags$li(tags$b("CO2: "), "how accurate the carbon dioxide readings are and why they read slightly low."),
+        tags$li(tags$b("NOx index: "), "whether the gas sensor’s NOx index can detect nitrogen dioxide pollution."),
+        tags$li(tags$b("Wildfire smoke: "), "how much smoke gets into homes, and how homes in different regions respond."),
+        tags$li(tags$b("Heating season: "), "how well homes are ventilated in winter and how much outdoor air gets in across the seasons."),
+        tags$li(tags$b("Comparisons: "), "how these homes compare with other published studies and with their neighbourhoods."))),
     card(card_header("Privacy"),
       p("Only aggregated results are shown. The site contains no raw measurements and no monitor locations, IDs or names.",
         "Groups with fewer than five homes or sensors are not shown, and countries with fewer than ten monitors are pooled."))
   ),
 
+  # ---------------------------------------------------------------------------- Network
   nav_panel("Network",
+    question("Where are the AirGradient monitors, and how do the people who own them compare with the wider population?"),
+    takeaways(
+      paste0("The study covers ", fmt(n_mon, 0), " monitors with coordinates in ", n_ctry, " countries, of which ", fmt(n_in, 0),
+             " are indoors. The United States has the most, followed by Europe, Canada and Thailand."),
+      "Owners are not a random sample. U.S. indoor monitors are over-represented in the mild, damp Pacific Northwest (the Marine climate zone) and under-represented in the hot, humid South.",
+      "U.S. homes with monitors are in census tracts with a median household income of about $110,000, against $79,000 for all tracts in the same states, and are more often in cities.",
+      "So the indoor results on later pages describe engaged, mostly urban and higher-income households, not everyone."),
+    how(
+      step("How we did this",
+        p("AirGradient provided hourly data for every public location from 2019 to 1 October 2026. We removed virtual",
+          "“average” locations and seven locations that relay data from other networks (a Thai government station,",
+          "five PurpleAir sensors and a weather station). Each monitor was assigned a country, and U.S. monitors a climate zone.",
+          "We compared U.S. indoor monitors with all U.S. households using the 2020 Residential Energy Consumption Survey (RECS),",
+          "and linked U.S. homes to census-tract income and housing data from the American Community Survey."))),
     layout_columns(col_widths = c(7, 5),
       card_plot("The 20 countries with the most monitors", "p_net", height = "560px"),
       card_table("All countries", "t_net")),
     layout_columns(col_widths = c(6, 6),
-      card_table("Hardware models", "t_hw"),
+      card_table("Hardware models", "t_hw",
+        note("O- models are outdoor units (Open Air) and I- models are indoor units (ONE).")),
       card(card_header("U.S. indoor monitors vs U.S. households, by climate zone"), plotOutput("p_clim", height = "380px"),
-           note("Households: 2020 Residential Energy Consumption Survey (RECS)."))))
-  ,
+           reads("if owners were typical, the blue and orange dots would sit on top of each other. Monitors are",
+                 "concentrated in the Marine zone and scarce in the Hot-Humid zone."),
+           note("Households: 2020 Residential Energy Consumption Survey (RECS).")))
+  ),
 
+  # ---------------------------------------------------------------------------- PM2.5
   nav_panel("PM2.5 accuracy",
-    layout_columns(col_widths = c(6, 6),
-      card_plot("Error against reference monitors (24-hour means)", "p_eval"),
-      card_plot("Sensors meeting all EPA performance targets", "p_meet")),
+    question("How close are AirGradient PM2.5 readings to government reference monitors, does the standard correction",
+             "work in every region, and do the sensors get worse as they age?"),
+    takeaways(
+      paste0("Raw readings rise and fall with the reference monitors even before correction. In the United States the raw",
+             " readings explain ", round(100 * E("United States", "raw_r2")), "% of the day-to-day variation in the reference (R² ",
+             fmt(E("United States", "raw_r2")), "), and in Thailand ", round(100 * E("Thailand", "raw_r2")), "%. The timing is right,",
+             " but the level is off, which is what a correction fixes."),
+      paste0("Uncorrected sensors read too high in the United States (slope ", fmt(E("United States", "raw_slope")),
+             "). The EPA correction brought the slope to ", fmt(E("United States", "epa_slope")), ", cut the typical error (RMSE) from ",
+             fmt(E("United States", "raw_rmse"), 1), " to ", fmt(E("United States", "epa_rmse"), 1), " µg/m³, and raised the number of",
+             " sensors meeting all EPA targets from ", E("United States", "meet_raw"), " to ", E("United States", "meet_epa"), " of ",
+             E("United States", "sensors"), "."),
+      "The same correction worked about as well in Canada and Europe. In Thailand it read about 6.5 µg/m³ too low at every concentration, so Southeast Asia needs its own correction. A correction fitted to each region’s data removed this bias.",
+      "We applied the EPA correction to every AirGradient PM2.5 value in this study, indoors and outdoors, including all the smoke and heating-season results.",
+      "We found no steady decline as sensors aged. A few sensors failed outright, and readings across the network dropped after January 2025, when more sensors from Plantower batches that read low in clean air were in use."),
+    how(
+      step("Which reference monitors?",
+        p("In the United States we paired outdoor AirGradient monitors with regulatory PM2.5 monitors within 1 km from the",
+          "EPA Air Quality System (40 sensors). Elsewhere we found government monitors through OpenAQ, an open database of",
+          "official air quality data, and paired them with AirGradient monitors within 2 km (229 sensors in Canada, Europe,",
+          "Thailand, other parts of Asia and elsewhere). We compared 24-hour averages."),
+        p("Four pairs outside the United States were left out because the reference record had clearly failed or was a copy",
+          "of the AirGradient record itself.")),
+      step("The correction",
+        p("Plantower sensors, used in both AirGradient and PurpleAir monitors, count particles with a laser and convert",
+          "the count to a mass. They tend to read high, especially in humid air, when particles absorb water and look bigger.",
+          "The U.S. EPA developed a correction for PurpleAir sensors, and AirGradient applies the same equation. For most",
+          "readings (raw PM2.5 below 30 µg/m³) it is"),
+        eq("PM<sub>2.5, corrected</sub> = 0.524 × PM<sub>raw</sub> − 0.0862 × RH + 5.75"),
+        p("where RH is the relative humidity (%) measured by the monitor. Between 50 and 210 µg/m³ the slope becomes 0.786,",
+          "and above 260 µg/m³ (heavy smoke) the equation becomes"),
+        eq("PM<sub>2.5, corrected</sub> = 0.69 × PM<sub>raw</sub> + 8.84 × 10<sup>−4</sup> × PM<sub>raw</sub><sup>2</sup> + 2.97"),
+        p("with smooth blends between the ranges. We used the monitor’s raw humidity, as AirGradient does. The equation was",
+          "written for the PurpleAir “CF=1” output, while AirGradient exports the “ATM” output. The two are",
+          "the same below about 30 µg/m³. We tested an approximate CF=1 version and a version using AirGradient’s adjusted",
+          "humidity, and the main version gave the smallest error in every region (table below).")),
+      step("How agreement is measured",
+        p("For each region we compared sensor and reference 24-hour means with four measures:"),
+        tags$ul(
+          tags$li(tags$b("R²"), " tells how well the sensor follows the ups and downs of the reference (1 = perfectly)."),
+          tags$li(tags$b("Slope"), " of sensor against reference tells whether the sensor exaggerates (above 1) or understates (below 1) changes."),
+          tags$li(tags$b("Bias"), " is the average difference, sensor minus reference."),
+          tags$li(tags$b("RMSE"), " (root mean square error) is the typical size of the daily error.")),
+        eq("bias = mean(<i>S</i><sub>d</sub> − <i>R</i><sub>d</sub>)&emsp;&emsp;RMSE = √ mean((<i>S</i><sub>d</sub> − <i>R</i><sub>d</sub>)<sup>2</sup>)"),
+        p("where S and R are the sensor and reference means on day d. The EPA targets for PM2.5 sensors are R² ≥ 0.70,",
+          "slope 0.65–1.35, intercept within ±5 µg/m³ and RMSE ≤ 7 µg/m³ (or normalised RMSE ≤ 30%). We also fitted a",
+          "correction to each region’s own data,"),
+        eq("<i>R</i> = <i>a</i> × PM<sub>raw</sub> + <i>b</i> × RH + <i>c</i>"),
+        p("and tested it fairly by leaving out one sensor at a time, fitting on the rest and predicting the one left out.")),
+      step("The ageing models",
+        p("To see whether sensors drift as they age, we took each sensor’s monthly ratio of raw to reference PM2.5 and asked",
+          "whether it changes with the sensor’s age. The main model (A) compares each sensor with itself over time:"),
+        eq("log(raw<sub><i>i,m</i></sub> / ref<sub><i>i,m</i></sub>) = <i>α</i><sub><i>i</i></sub> + <i>β</i> × age<sub><i>i,m</i></sub>",
+           " + season<sub><i>m</i></sub> + <i>δ</i> × log ref<sub><i>i,m</i></sub> + <i>θ</i> × RH<sub><i>i,m</i></sub> + <i>ε</i><sub><i>i,m</i></sub>"),
+        p("for sensor i in month m. The term α", tags$sub("i"), " gives each sensor its own starting level, so β only captures",
+          "change within each sensor. The change per year is 100 × (e", tags$sup("β"), " − 1)% when age is in years."),
+        tags$ul(
+          tags$li(tags$b("Model B"), " replaces each sensor’s own level with a separate level for each calendar month, so it compares older and newer sensors running at the same time."),
+          tags$li(tags$b("Model C"), " repeats model A without the sensors that ever failed."),
+          tags$li(tags$b("Model E"), " adds a one-time step in January 2025 to model A:")),
+        eq("… + <i>β</i> × age<sub><i>i,m</i></sub> + <i>γ</i> × 1[<i>m</i> ≥ January 2025] + …"),
+        p("Model E is hard to interpret. Most sensors in this comparison started in 2023 or 2024, so for them getting older",
+          "and moving past January 2025 happen at almost the same time. The model cannot cleanly tell a gradual trend from a",
+          "one-time jump, and it can fit the same data with a steep downward trend plus an upward jump (−16.6% per year and",
+          "+33%) about as well as with a milder trend and no jump. That is why its “step” does not mean readings went up.",
+          "A simpler check gives the clearer answer. For each of the 12 sensors with data on both sides, we compared its",
+          "typical monthly raw/reference ratio before and after January 2025. Eleven of the 12 read lower afterwards, by a",
+          "median of 15%.")),
+      step("Why so many zero readings?",
+        p("The Plantower sensor reports whole µg/m³. Around 2022–2023 Plantower changed its factory calibration, and some",
+          "sensor batches read too low below about 5 µg/m³. In a clean room such a sensor reports exactly zero for hours at a",
+          "time. AirGradient has batch-specific corrections, but they are not applied to the exported data and a device’s",
+          "batch cannot be identified reliably. We kept the zero hours and checked that the main results hold without them."))),
+    layout_columns(col_widths = c(7, 5),
+      card_plot("Agreement with reference monitors (24-hour means)", "p_eval", height = "440px",
+        reads("R² shows that raw and corrected readings both track the reference closely, except in the small",
+              "“Other” group. The correction mainly fixes the level: RMSE and bias move towards zero, except in Thailand,",
+              "where the corrected values stay too low.")),
+      card_plot("Sensors meeting all EPA performance targets", "p_meet", height = "440px",
+        reads("very few sensors meet all targets before correction. The EPA correction fixes most of them in the",
+              "United States, Canada and Europe, and a regional fit helps most in Thailand and Europe."))),
     card_table("Agreement by region", "t_eval",
       note("EPA = U.S. EPA extended PurpleAir correction applied to the Plantower ATM output with raw relative humidity.",
-           "Regional fit = reference = a·raw + b·RH + c, fitted per region and evaluated leaving each sensor out.",
+           "Fit = regional correction (reference = a·raw + b·RH + c) tested leaving each sensor out.",
            "EPA targets: R² ≥ 0.70, slope 0.65–1.35, intercept within ±5 µg/m³, RMSE ≤ 7 µg/m³ or NRMSE ≤ 30%.")),
     layout_columns(col_widths = c(6, 6),
       card(card_header("Bias by reference concentration"),
            selectInput("bias_region", NULL, choices = unique(D$pm_bias_by_concentration$region), selected = "Thailand"),
            plotOutput("p_bias", height = "360px"),
-           note("The main correction uses the sensor\u2019s raw humidity, as AirGradient does, and gave the smallest error in every region.",
-                "\u201cCompensated RH\u201d uses AirGradient\u2019s adjusted humidity instead, and \u201cCF=1 approx.\u201d converts the",
-                "sensor output to an approximate CF=1 value, because true CF=1 data are not available for past years.")),
+           reads("whether the corrected sensor reads too high or too low at different pollution levels. In Thailand all",
+                 "versions read low across the whole range, so the problem is not limited to the most polluted days."),
+           note("“Compensated RH” uses AirGradient’s adjusted humidity instead of raw humidity, and “CF=1 approx.”",
+                "converts the sensor output to an approximate CF=1 value, because true CF=1 data are not available for past years.")),
       card(card_header("Calibration versions"),
            selectInput("ver_region", NULL, choices = unique(D$pm_eval_versions$region), selected = "United States"),
-           DTOutput("t_ver"))),
+           DTOutput("t_ver"),
+           reads("the main version (EPA on ATM, raw RH) has the lowest RMSE among the EPA versions in every region."))),
     layout_columns(col_widths = c(7, 5),
       card_plot("Sensor ageing: change in raw/reference ratio per year", "p_age", height = "320px",
-        note("Model E fits a steady trend and a one-time step at January 2025 together. The two pull against each other,",
-             "so its “step” is not a real jump in the readings. Compared directly, 11 of 12 U.S. sensors read about",
-             "15% lower against the reference after January 2025 than before, when exact-zero hours also became more common.")),
+        reads("models A and C, which follow each sensor over time, show no significant trend (their intervals cross zero).",
+              "Model E is not a reliable guide to the January 2025 shift, as explained under “The ageing models” above.")),
       card_plot("Share of hours with raw PM2.5 exactly zero", "p_zero", height = "320px",
-        note("AirGradient attributes the rise to a Plantower factory calibration change (2022–23) that made some",
-             "sensor batches read too low below about 5 µg/m³. Batches cannot be identified per device.")))
+        reads("zero readings became much more common from 2024, especially indoors, where air is often clean.",
+              "This matches more low-reading Plantower batches entering the network.")))
   ),
 
-  nav_panel("CO2 & NOx",
+  # ---------------------------------------------------------------------------- CO2
+  nav_panel("CO2",
+    question("How accurate are the AirGradient carbon dioxide (CO2) readings, and what does that mean for using them to",
+             "study ventilation in homes?"),
+    takeaways(
+      paste0("Outdoors, AirGradient monitors read a median ", fmt(bc$absmed_before, 0), " ppm lower than the nearby research-grade",
+             " BEACO2N nodes in California, but their hourly readings rose and fell together (correlation mostly 0.6–0.94)."),
+      "The reason is the sensor’s automatic baseline correction (ABC). It assumes the sensor sees fresh outdoor air at about 400 ppm every few days, but outdoor air is now about 425 ppm, so readings come out roughly 10–15 ppm low.",
+      paste0("A single network-wide correction removes the average offset, but individual monitors still differ by a typical ",
+             fmt(bc$absmed_network, 0), " ppm. A correction for each monitor brings the difference down to about ",
+             fmt(bc$absmed_sensor, 0), " ppm."),
+      "Indoors the effect can be larger, because a home that never airs out to outdoor levels still gets its lowest reading reset to about 400 ppm. Indoor CO2 levels are therefore lower bounds, so our indoor analyses rely mainly on changes in CO2 and on how fast it falls, which do not depend on the baseline."),
+    how(
+      step("The sensor and its baseline correction",
+        p("AirGradient monitors use a Senseair S8 sensor, which measures CO2 by how much infrared light it absorbs. Over",
+          "time such sensors drift. To correct this, ABC looks at the lowest reading over the past 8 days and treats it as",
+          "400 ppm. This works if the sensor regularly sees outdoor air and outdoor air really is 400 ppm. ABC is on by",
+          "default. Owners can turn it off, but that setting is not included in the exported data.")),
+      step("The comparison with BEACO2N",
+        p("BEACO2N (the Berkeley Environmental Air-quality and CO2 Network) is a research network of carefully calibrated",
+          "CO2 nodes in the San Francisco Bay Area and Los Angeles. We compared the 16 outdoor AirGradient monitors within",
+          "2 km of a BEACO2N node and with enough overlapping data. We used afternoon and daily-minimum values, when air",
+          "is well mixed and nearby sources matter least. Differences below are BEACO2N minus AirGradient, so a positive",
+          "value means AirGradient reads low.")),
+      step("The network-wide correction",
+        p("For each month we compared the network’s outdoor baseline with the global background measured by NOAA over the",
+          "oceans:"),
+        eq("offset<sub><i>m</i></sub> = NOAA background<sub><i>m</i></sub> − 5th percentile of outdoor daily minima<sub><i>m</i></sub>"),
+        eq("CO<sub>2, corrected</sub> = CO<sub>2, raw</sub> + offset<sub><i>m</i></sub>"),
+        p("The offset grew from about +10.6 ppm in July 2024 to +14.2 ppm in July 2026, as background CO2 kept rising",
+          "while the sensors stayed pinned near 400 ppm."))),
     layout_columns(col_widths = c(6, 6),
-      card_plot("Outdoor CO2: network offset against the global background", "p_co2", height = "360px",
-        note("Offset = NOAA marine background minus the network’s outdoor baseline. AirGradient CO2 monitors use automatic",
-             "baseline correction by default (owners can turn it off), which pins the lowest reading in a period to about",
-             "400 ppm. Indoor CO2 levels are therefore lower bounds.")),
-      card(card_header("CO2 against BEACO2N research nodes (California)"), uiOutput("co2_text"))),
+      card_plot("Network offset against the global background", "p_co2", height = "360px",
+        reads("how many ppm must be added to the network’s outdoor readings each month to match the global background.",
+              "It grows over time because background CO2 rises by about 2–3 ppm a year while ABC keeps the sensors near 400 ppm.")),
+      card(card_header("AirGradient vs BEACO2N research nodes (California)"), uiOutput("co2_text")))
+  ),
+
+  # ---------------------------------------------------------------------------- NOx
+  nav_panel("NOx index",
+    question("AirGradient monitors report a “NOx index”. Can it detect rises in nitrogen dioxide (NO2), a traffic",
+             "and combustion pollutant, outdoors, or gas cooking indoors?"),
+    takeaways(
+      "The NOx index is not a concentration. It is a relative signal that says whether oxidising gases are higher than the sensor’s own recent normal.",
+      paste0("We compared it with official NO2 monitors within 2 km: ", nx$sensors[nx$region == "United States"],
+             " AirGradient monitors in the United States and 191 elsewhere, mostly in Europe and Canada."),
+      paste0("Outdoors the index did not detect NO2 rises. It did slightly worse than chance (median AUC ",
+             fmt(nx$auc_sensor_median[nx$region == "United States"]), " in the United States and ",
+             fmt(nx$auc_sensor_median[nx$region == "Europe"]), " in Europe, where 0.5 means chance)."),
+      "The daily cycles show why. The index peaks around 4 am, while NO2 rises most with the morning commute at 6–8 am.",
+      "Indoors the index rose about as often when people came home (a CO2 rise without any particle peak) as at cooking-time particle peaks, so it cannot identify gas cooking on its own."),
+    how(
+      step("What is the NOx index?",
+        p("The index comes from a Sensirion SGP41 metal-oxide gas sensor. The sensor responds to oxidising gases, mainly",
+          "NO2 and ozone. An algorithm on the chip learns the sensor’s normal signal over roughly the past 12 hours and",
+          "reports how far the current signal is above that normal. The index sits at 1 when conditions are normal and rises",
+          "(up to 500) when oxidising gases increase faster than the algorithm can adapt. Because the baseline keeps",
+          "adapting, a slow rise or a constantly polluted location can stay near 1. It is a different measure from the VOC",
+          "index, which centres on 100.")),
+      step("Which NO2 monitors?",
+        p("Hourly NO2 came from the EPA Air Quality System in the United States and from government monitors via OpenAQ",
+          "elsewhere, for outdoor AirGradient monitors within 2 km. Concentrations in µg/m³ were converted to parts per",
+          "billion (ppb) by dividing by 1.88.")),
+      step("How detection was tested",
+        p("Because the index reacts to changes, we tested it against changes in NO2. For each hour t we computed the NO2 rise",
+          "above the previous day:"),
+        eq("rise<sub><i>t</i></sub> = NO<sub>2,<i>t</i></sub> − median(NO<sub>2</sub> over hours <i>t</i>−24 to <i>t</i>−1)"),
+        p("An hour with a rise of at least 10 ppb is an “event”, and an hour with a rise below 2 ppb is “quiet”. Then"),
+        eq("hit rate = share of event hours with NOx index ≥ 3&emsp;&emsp;false-alarm rate = share of quiet hours with NOx index ≥ 3"),
+        p("The AUC (area under the ROC curve) summarises all thresholds at once. It is the chance that the index is higher in",
+          "a randomly chosen event hour than in a randomly chosen quiet hour. An AUC of 1 is a perfect detector, 0.5 is",
+          "no better than flipping a coin, and below 0.5 means the index tends to be higher when NO2 is not rising.")),
+      step("The indoor check",
+        p("Gas stoves release NO2, so an index rise at a cooking-time particle peak might signal gas cooking. To test this",
+          "we also counted index rises at events with no particle peak: CO2 rising by 200 ppm or more (people arriving),",
+          "humidity rising (showers), temperature rising (heating) and quiet hours. A gas-cooking signal should appear at",
+          "particle peaks much more often than at these other events."))),
     layout_columns(col_widths = c(5, 7),
       card_plot("NOx index as a detector of outdoor NO2 rises", "p_nox", height = "360px",
-        note("Area under the ROC curve for detecting hourly NO2 rises of ≥ 10 ppb, median across sensors.",
-             "0.5 = no better than chance.")),
+        reads("every region with enough sensors sits at or below the dashed line at 0.5, so the index did no better",
+              "than chance. Other Asia (6 sensors) is the only group above 0.5, and only slightly."),
+        note("Area under the ROC curve for detecting hourly NO2 rises of ≥ 10 ppb, median across sensors.")),
       card(card_header("Daily cycle: NOx index vs NO2"),
            selectInput("nox_region", NULL, choices = unique(D$nox_diurnal$region), selected = "United States"),
-           plotOutput("p_noxd", height = "380px"))),
+           plotOutput("p_noxd", height = "380px"),
+           reads("the index peaks in the early morning, hours before NO2 rises with the morning traffic. The index is",
+                 "following something else, perhaps temperature or the adjustment of its own baseline."))),
     card_table("Indoor homes: how often the NOx index rises, by type of event", "t_noxin",
-      note("The index rose almost as often when CO2 rose without any particle peak (people arriving) as at particle peaks,",
-           "so indoor NOx-index rises cannot be read as gas cooking without indoor NO2 measurements."))
+      reads("the index rose at 14% of particle peaks but also at 12% of CO2 rises without any particle peak, against",
+            "2% of quiet hours. So indoor rises mostly mark activity and occupancy, not specifically gas cooking."))
   ),
 
+  # ---------------------------------------------------------------------------- Smoke
   nav_panel("Wildfire smoke",
+    question("When wildfire smoke reaches a neighbourhood, how much of it gets inside homes, and do households in",
+             "different parts of the world respond differently?"),
+    takeaways(
+      "In North America, indoor PM2.5 rose by only 11–17% of the outdoor rise on smoke days.",
+      paste0("Compared with what each home’s own clear days predicted, European homes had ", round(100 * (exp(eu_prot$estimate) - 1)),
+             "% more indoor PM2.5 on smoke days than North American homes. This held under every calibration we tried and is",
+             " the most robust smoke result."),
+      "The typical North American home was only modestly protected, with 8% less indoor PM2.5 than its clear days predicted. Homes varied widely.",
+      "North American homes also had more CO2 indoors on smoke days (about 20–60 ppm more), which fits closing windows or spending more time at home.",
+      "In Southeast Asia, homes were already shut through the smoky dry season (January to April), so smoke days brought little further change."),
+    how(
+      step("Where the smoke data come from",
+        p(tags$b("North America: "), "the NOAA Hazard Mapping System (HMS), in which analysts outline smoke plumes on",
+          "satellite images every day. A home counts as under a plume if it falls inside an HMS smoke polygon."),
+        p(tags$b("Elsewhere: "), "HMS covers only North America, so we used NASA FIRMS active-fire detections from the",
+          "VIIRS satellite instrument, counting fire activity within 300 km of each home."),
+        p(tags$b("Confirming smoke at ground level: "), "plumes often stay high in the air, so a day only counted as a",
+          "smoke day if outdoor PM2.5 also rose. The outdoor value came from an outdoor AirGradient within 100 m, or else",
+          "the median of outdoor AirGradients within 25 km.")),
+      step("Rises on smoke days",
+        p("For each home and day we compared PM2.5 with the same home’s usual level on smoke-free days in the same",
+          "calendar month:"),
+        eq("rise<sub><i>d</i></sub> = PM<sub>2.5,<i>d</i></sub> − median(PM<sub>2.5</sub> on smoke-free days in the same month)"),
+        p("We did this for outdoor and indoor PM2.5 and for indoor CO2, and grouped smoke days by the outdoor rise:",
+          "+5 to 15, +15 to 35, and 35 µg/m³ or more.")),
+      step("The protection ratio",
+        p("The indoor/outdoor ratio falls automatically when outdoor PM2.5 rises, even if nothing changes in the home,",
+          "because indoor sources (cooking, people) stay the same while the denominator grows. So we compared each home",
+          "with itself instead. On clear days in the same months we fitted"),
+        eq("indoor<sub><i>d</i></sub> = <i>a</i> + <i>b</i> × outdoor<sub><i>d</i></sub>"),
+        p("and used it to predict the indoor level expected on each smoke day from that day’s outdoor level. Then"),
+        eq("protection ratio = observed indoor PM<sub>2.5</sub> on smoke days / expected indoor PM<sub>2.5</sub>"),
+        p("A ratio below 1 means the home had less smoke inside than its normal behaviour predicts, for example because",
+          "windows were closed or a filter was running. A ratio of 1 means no change in behaviour.")),
+      step("Comparing regions",
+        p("To compare regions fairly we modelled the log protection ratio on smoke days, adjusting for things that differ",
+          "between regions:"),
+        eq("log(protection) = region + log(outdoor PM<sub>2.5</sub>) + temperature + temperature<sup>2</sup> + month",
+           " + day of the smoke episode + home’s clear-day level + <i>ε</i>"),
+        p("The exponentiated region term is the ratio relative to North America. Confidence intervals come from",
+          "resampling whole smoke episodes, so that homes hit by the same smoke are not treated as independent."))),
     layout_columns(col_widths = c(6, 6),
-      card_plot("Smoke days: indoor PM2.5 relative to each home’s clear-day level, vs North America", "p_prot",
-        note("Ratio of smoke-day indoor PM2.5 to the level expected from each home’s own clear days, relative to",
-             "North America, after adjusting for outdoor PM2.5, temperature, month and the home’s baseline. 95% intervals",
-             "from a bootstrap over smoke episodes. Above 1 = less protection than North American homes.")),
+      card_plot("Indoor PM2.5 relative to each home’s clear-day level, vs North America", "p_prot",
+        reads("European, Oceanian and other Asian homes had 35–50% more indoor PM2.5 on smoke days than North American",
+              "homes, relative to their own normal. Southeast Asia was no different. The three colours (calibration",
+              "versions) agree, so the result does not depend on the correction."),
+        note("Above 1 = less protection than North American homes. Bars are 95% confidence intervals.")),
       card(card_header("Indoor rise on smoke days, by smoke class"),
            selectInput("smoke_region", NULL, choices = unique(D$smoke_by_class$region), selected = "North America"),
            plotOutput("p_smoke", height = "340px"),
+           reads("how much indoor PM2.5 rose compared with outdoor PM2.5 as smoke got heavier."),
            note("Medians per sensor, then across sensors, relative to the same sensor’s smoke-free days in that month."))),
     layout_columns(col_widths = c(6, 6),
       card_plot("Homes with an outdoor monitor next door: indoor/outdoor ratio", "p_io", height = "340px",
-        note("The ratio falls mechanically when outdoor PM2.5 rises while indoor sources stay the same, and in",
-             "North America its drop depends on the calibration. The protection ratio above is the more reliable measure.")),
+        reads(paste0("in North America the ratio fell from ", sio$io_clear[sio$region == "North America"], " to ",
+                     sio$io_smoke[sio$region == "North America"], " on smoke days, while in Europe it barely changed. Part of",
+                     " the North American drop is mechanical and depends on the calibration, which is why the protection",
+                     " ratio above is the more reliable measure."))),
       card_plot("Southeast Asia through the year", "p_sea", height = "340px",
-        note("Homes were already shut through the smoky dry season, so smoke days brought little further change."))),
+        reads("surface smoke is present on most days from January to April, and indoor/outdoor ratios are lowest then,",
+              "consistent with homes being kept shut through the burning season."))),
     card_table("Smoke-day patterns: protection and CO2 change", "t_pat",
-      note("Lower PM: smoke-day indoor PM2.5 at most 0.8 of expected. CO2 up: at least +20 ppm. Protection was",
-           "unrelated to the CO2 change within homes."))
+      reads("in North America 37% of homes had less indoor PM2.5 than expected on smoke days, against 11% in Europe.",
+            "Whether a home was protected was unrelated to how much its CO2 changed."),
+      note("Lower PM: smoke-day indoor PM2.5 at most 0.8 of expected. CO2 up: at least +20 ppm."))
   ),
 
+  # ---------------------------------------------------------------------------- Heating
   nav_panel("Heating season",
+    question("In winter people close windows and heat their homes, and in summer they open windows or run air",
+             "conditioning. What do the monitors show about how well homes are ventilated in winter, how much outdoor",
+             "particle pollution gets in across the seasons, and whether this differs between regions?"),
+    takeaways(
+      paste0("On cold nights the median European home reached ", fmt(H("Europe", "cold_co2_night"), 0),
+             " ppm of CO2, against ", fmt(H("North America", "cold_co2_night"), 0), " ppm in North America (about 20% higher).",
+             " In 19% of European homes the typical cold night was above 1,000 ppm, against 2% in North America."),
+      paste0("Air change rates measured from falling CO2 were similar (", fmt(H("Europe", "aer")), " per hour in Europe and ",
+             fmt(H("North America", "aer")), " in North America), so the higher European CO2 does not come from slower air",
+             " exchange. More people per room or longer closed periods at night could explain it."),
+      paste0("In summer the pattern reverses. On warm nights European homes let in ", round(100 * H("Europe", "finf_warm")),
+             "% of outdoor particles, against ", round(100 * H("North America", "finf_warm")), "% in North America, which fits",
+             " open windows in Europe and closed, air-conditioned homes in North America."),
+      "Outdoors, European cities show an evening rise in PM2.5 on cold days that matches wood burning for heat. So opening windows to ventilate in winter may also let in smoke from neighbours’ stoves.",
+      "Indoor CO2 levels are lower bounds because of the sensors’ baseline correction (see the CO2 page)."),
+    how(
+      step("Cold and warm days",
+        p("A day is cold when the outdoor daily mean is below 10 °C and warm when it is 20 °C or above. Outdoor",
+          "temperature came from the nearest outdoor AirGradient. We used homes with at least 14 cold days of data.")),
+      step("Night-time CO2",
+        p("People breathe out CO2, so in a closed room it builds up until ventilation removes it as fast as it is added.",
+          "Between midnight and 5 am people are usually at home and asleep, so night-time CO2 is a simple indicator of",
+          "how well a bedroom or home is ventilated. 1,000 ppm is a common guideline level.")),
+      step("Air changes per hour from falling CO2",
+        p("When people leave a room or open a window, CO2 falls towards a lower level. If air is exchanged at a rate",
+          tags$i("a"), " (air changes per hour), CO2 falls exponentially:"),
+        eq("<i>C</i>(<i>t</i>) = <i>C</i><sub>b</sub> + (<i>C</i><sub>0</sub> − <i>C</i><sub>b</sub>) × e<sup>−<i>a t</i></sup>"),
+        p("where C", tags$sub("0"), " is the starting level, C", tags$sub("b"), " the level the room is heading towards and",
+          "t the time in hours. We found runs of at least four hourly declines on cold days that started at least 200 ppm",
+          "above outdoor air, fitted a, C", tags$sub("0"), " and C", tags$sub("b"), " to each run, kept good fits (R² ≥ 0.95)",
+          "and took each home’s median over at least three runs. Because C", tags$sub("b"), " is fitted for each run, the",
+          "rate does not depend on the sensor’s baseline offset or on people still breathing in the room. An air change",
+          "rate of 0.3 per hour means that about 30% of the indoor air is replaced with outdoor air each hour.")),
+      step("Particle infiltration",
+        p("At night there is usually little cooking or other indoor activity, so indoor PM2.5 mostly comes from outdoors.",
+          "For homes with at least 30 nights of indoor and outdoor data we fitted"),
+        eq("indoor PM<sub>2.5</sub> (night) = <i>F</i><sub>inf</sub> × outdoor PM<sub>2.5</sub> (night) + <i>c</i>"),
+        p("The slope F", tags$sub("inf"), " is the share of outdoor particles that end up indoors, from 0 (none get in) to 1",
+          "(all of them). We computed it separately for cold and warm nights. Slopes above 1 are not physically possible",
+          "and were set to missing.")),
+      step("The outdoor heating signal",
+        p("Wood stoves and fireplaces are mostly lit in the evening. For each outdoor monitor we computed the median",
+          "evening (6–11 pm) minus afternoon (noon–4 pm) PM2.5, on cold and on warm days. A positive evening excess on cold",
+          "days but not on warm days is a sign of residential heating.")),
+      step("Comparing regions",
+        p("Regional differences were tested with linear models across homes, for example log(night-time CO2) or",
+          "F", tags$sub("inf"), " on region, with North America as the reference (table at the bottom)."))),
     layout_columns(col_widths = c(4, 4, 4),
-      card_plot("Night-time CO2 on cold days", "p_co2n", height = "330px"),
-      card_plot("Air changes per hour (winter CO2 decays)", "p_aer", height = "330px"),
-      card_plot("Particle infiltration, cold vs warm nights", "p_finf", height = "330px")),
-    note("Each value is the median across at least five homes. Cold days are below 10 °C outdoors and warm days 20 °C or above.",
-         "Air change rates fit each CO2 decay with its own baseline, so they do not depend on the CO2 baseline correction."),
+      card_plot("Night-time CO2 on cold days", "p_co2n", height = "330px",
+        reads("European homes run higher than North American ones. The dashed line marks 1,000 ppm.")),
+      card_plot("Air changes per hour (winter CO2 decays)", "p_aer", height = "330px",
+        reads("North America and Europe exchange air at very similar rates in winter.")),
+      card_plot("Particle infiltration, cold vs warm nights", "p_finf", height = "330px",
+        reads("in both North America and Europe more outdoor particles get in on warm nights, and far more in Europe.",
+              "Other regions have too few homes with cold nights to compare."))),
+    note("Each value is the median across at least five homes."),
     layout_columns(col_widths = c(5, 7),
       card_plot("Outdoor heating signature: evening minus afternoon PM2.5", "p_heatsig", height = "340px",
-        note("A positive cold-day evening excess matches residential wood burning.")),
+        reads("only Europe and parts of Asia and Oceania have a clear evening PM2.5 rise on cold days, the pattern",
+              "expected from wood burning for heat. North America shows none.")),
       card_table("Countries with at least 10 indoor homes", "t_country")),
-    card_table("Regional differences relative to North America (linear models across homes)", "t_hmod")
+    card_table("Regional differences relative to North America (linear models across homes)", "t_hmod",
+      note("For log night CO2, an estimate of 0.18 means about 20% higher (e^0.18 = 1.20). Other estimates are differences",
+           "in the units shown (per hour, or share of outdoor particles)."))
   ),
 
+  # ---------------------------------------------------------------------------- Comparisons
   nav_panel("Comparisons",
+    question("Are the AirGradient homes like the homes in other published studies, and does a home’s neighbourhood",
+             "say anything about its air?"),
+    takeaways(
+      "On ordinary days, North American AirGradient homes let in a similar share of outdoor particles to the PurpleAir homes studied by Liang et al. and Burke et al.",
+      "On heavily polluted days they let in less (night-time indoor/outdoor ratio 0.11 against 0.19 in California in 2020).",
+      "Several other studies found higher infiltration than ours: 0.24 in West Coast PurpleAir homes against 0.12–0.17 here, and more still in London and Santiago homes than in European AirGradient homes. Published air change rates (about 0.6–0.7 per hour in winter) are also higher than our 0.3.",
+      "Leaving out the 38 homes with an air-cleaner pattern barely changed these values, so a few filtered homes do not explain the difference.",
+      "Census-tract and Canadian dissemination-area characteristics were only weakly related to ventilation and infiltration. They describe neighbourhoods rather than individual homes, so these are weak tests."),
+    how(
+      step("Recomputing published metrics",
+        p("We recomputed the main results of three PurpleAir studies on the AirGradient homes, using definitions as close",
+          "to the originals as possible: the geometric-mean indoor/outdoor ratio of Liang et al. (2021), the smoke-day",
+          "increases of O’Dell et al. (2023) and the distributed-lag infiltration of Burke et al. (2022). The second table",
+          "compares infiltration and air change rates with other published studies of homes.")),
+      step("Neighbourhood data",
+        p("U.S. homes were linked to their 2020 census tract (American Community Survey 2020–2024) and Canadian homes to",
+          "their 2021 Census dissemination area. Each home took on its neighbourhood’s median income, housing age, share",
+          "of detached homes and population density. Locations are not shown.")),
+      step("Household behaviour indicators",
+        p("These indicators are inferred from the data, not reported by owners. Distributed-lag infiltration sums the",
+          "indoor response to outdoor PM2.5 over the current and previous three hours. The particle loss rate is how fast",
+          "indoor peaks clear. Homes in the top quarter for loss rate and bottom quarter for infiltration were classed as",
+          "likely running air cleaners. Homes whose indoor temperature reached 30 °C on hot days were classed as probably",
+          "lacking air conditioning."))),
     card_table("AirGradient homes compared with published PurpleAir indoor/outdoor studies", "t_pa",
       note("Liang et al. 2021 (1,400 California buildings), O’Dell et al. 2023 (western U.S.), Burke et al. 2022",
            "(1,520 U.S. homes). Study periods differ: 2020 for Liang and O’Dell, 2022–2026 here.")),
     card_table("Other published studies of homes", "t_lit",
-      note("Studies differ in sensor correction, averaging time and method, so these comparisons are indicative only.",
-           "Leaving out the 38 AirGradient homes with an air-cleaner pattern changes their infiltration values very little.")),
+      note("Studies differ in sensor correction, averaging time and method, so these comparisons are indicative only.")),
     layout_columns(col_widths = c(6, 6),
       card(card_header("U.S. homes by census-tract characteristics"),
            selectInput("tract_by", NULL, choices = c("Year built" = "year_built_group", "Income" = "income_group",
@@ -206,22 +545,46 @@ ui <- page_navbar(
            DTOutput("t_tract"),
            note("Tract statistics describe neighbourhoods, not the homes themselves.")),
       card(card_header("Canada: dissemination areas of AirGradient homes vs their provinces"), DTOutput("t_can"),
-           note("These groups are small, so the numbers are descriptive only."))),
+           reads("Canadian owners live in neighbourhoods with incomes close to their provincial medians, a much smaller",
+                 "skew than in the United States."))),
     card_table("Household behaviour indicators (U.S. and Canadian homes)", "t_beh",
       note("Infiltration is the share of outdoor PM2.5 that reaches indoors. The particle loss rate measures how fast",
            "indoor peaks clear. The air-cleaner and NOx-index groupings are exploratory."))
   ),
 
+  # ---------------------------------------------------------------------------- About
   nav_panel("About",
     card(card_header("Data and methods"),
       p("Hourly data from all public AirGradient locations, 2019 to 1 October 2026, were provided by AirGradient.",
         "Locations whose data came from other networks (a Thai government station, PurpleAir sensors and a weather",
         "station) were excluded. PM2.5 was corrected with the U.S. EPA extended PurpleAir equation using the Plantower",
-        "ATM output and raw relative humidity. Reference data: U.S. EPA Air Quality System, OpenAQ, BEACO2N, NOAA.",
-        "Smoke days: NOAA Hazard Mapping System plumes in North America and NASA FIRMS fire detections elsewhere,",
-        "each confirmed by a rise in outdoor PM2.5."),
+        "ATM output and raw relative humidity."),
+      tags$ul(
+        tags$li(tags$b("PM2.5 reference monitors: "), "U.S. EPA Air Quality System (AQS), and government monitors worldwide through OpenAQ."),
+        tags$li(tags$b("CO2: "), "BEACO2N research network (California) and the NOAA global marine background."),
+        tags$li(tags$b("NO2: "), "U.S. EPA AQS and government monitors through OpenAQ."),
+        tags$li(tags$b("Wildfire smoke: "), "NOAA Hazard Mapping System smoke plumes in North America and NASA FIRMS (VIIRS) fire detections elsewhere, each confirmed by a rise in outdoor PM2.5."),
+        tags$li(tags$b("Households and neighbourhoods: "), "2020 Residential Energy Consumption Survey, American Community Survey 2020–2024, 2021 Census of Canada.")),
       p("Analysis code is available at ", tags$a(href = "https://github.com/pdez90/AirGradient", "github.com/pdez90/AirGradient"), "."),
       note(paste(info, collapse = " · "))),
+    card(card_header("Glossary"),
+      tags$dl(
+        tags$dt("PM2.5"), tags$dd("Particles smaller than 2.5 micrometres, measured in micrograms per cubic metre (µg/m³). Wildfire smoke is mostly PM2.5."),
+        tags$dt("CO2 and ppm"), tags$dd("Carbon dioxide, in parts per million. Outdoor air is about 425 ppm. Indoors it rises as people breathe, so it indicates how well a space is ventilated."),
+        tags$dt("Reference monitor"), tags$dd("A government or research instrument that meets regulatory standards, used as the “truth”."),
+        tags$dt("R², slope, bias, RMSE"), tags$dd("Measures of agreement with the reference. R² is how well the sensor follows ups and downs, slope whether it exaggerates changes, bias the average difference and RMSE the typical error."),
+        tags$dt("EPA correction"), tags$dd("An equation from the U.S. EPA that converts PurpleAir (Plantower) readings to values that match reference monitors, using humidity."),
+        tags$dt("ABC"), tags$dd("Automatic baseline correction in the CO2 sensor, which treats the lowest reading over about 8 days as 400 ppm."),
+        tags$dt("NOx index"), tags$dd("A relative signal from a metal-oxide gas sensor. It sits at 1 in normal conditions and rises when oxidising gases such as NO2 increase. It is not a concentration."),
+        tags$dt("AUC"), tags$dd("Area under the ROC curve: the chance that a detector scores a real event higher than a non-event. 0.5 is chance, 1 is perfect."),
+        tags$dt("Indoor/outdoor ratio"), tags$dd("Indoor PM2.5 divided by outdoor PM2.5 on the same day."),
+        tags$dt("Infiltration (Finf)"), tags$dd("The share of outdoor particles that end up indoors, estimated from night-time indoor and outdoor PM2.5."),
+        tags$dt("Protection ratio"), tags$dd("Observed indoor PM2.5 on a smoke day divided by the level expected from the home’s own clear days. Below 1 means better protected than usual."),
+        tags$dt("Air changes per hour"), tags$dd("How many times per hour the indoor air is replaced with outdoor air, estimated from how fast CO2 falls."),
+        tags$dt("HMS"), tags$dd("NOAA Hazard Mapping System: daily satellite-based maps of smoke plumes over North America."),
+        tags$dt("FIRMS / VIIRS"), tags$dd("NASA Fire Information for Resource Management System: satellite detections of active fires worldwide from the VIIRS instrument."),
+        tags$dt("OpenAQ"), tags$dd("An open database that collects official air quality measurements from around the world."),
+        tags$dt("BEACO2N"), tags$dd("Berkeley Environmental Air-quality and CO2 Network, a calibrated research network in California."))),
     card(card_header("Limits"),
       tags$ul(
         tags$li("Owners chose to buy monitors and are mostly urban and higher-income. Few homes are outside North America and Europe."),
@@ -256,17 +619,19 @@ server <- function(input, output, session) {
   })
 
   # PM2.5
-  ev <- D$pm_eval_region
-  ev <- ev[order(match(ev$region, c("United States", "Canada", "Europe", "Thailand", "Other Asia"))), ]
   output$p_eval <- renderPlot({
-    l <- rbind(data.frame(region = ev$region, data = "Raw", rmse = ev$raw_rmse, bias = ev$raw_bias),
-               data.frame(region = ev$region, data = "EPA-corrected", rmse = ev$epa_rmse, bias = ev$epa_bias))
-    l <- rbind(data.frame(region = l$region, data = l$data, m = "RMSE (µg/m³)", v = l$rmse),
-               data.frame(region = l$region, data = l$data, m = "Mean bias (µg/m³)", v = l$bias))
+    l <- rbind(data.frame(region = ev$region, data = "Raw", m = "R² (follows ups and downs)", v = ev$raw_r2),
+               data.frame(region = ev$region, data = "EPA-corrected", m = "R² (follows ups and downs)", v = ev$epa_r2),
+               data.frame(region = ev$region, data = "Raw", m = "Mean bias (µg/m³)", v = ev$raw_bias),
+               data.frame(region = ev$region, data = "EPA-corrected", m = "Mean bias (µg/m³)", v = ev$epa_bias),
+               data.frame(region = ev$region, data = "Raw", m = "RMSE (µg/m³)", v = ev$raw_rmse),
+               data.frame(region = ev$region, data = "EPA-corrected", m = "RMSE (µg/m³)", v = ev$epa_rmse))
     l$region <- factor(l$region, levels = rev(ev$region)); l$data <- factor(l$data, levels = c("Raw", "EPA-corrected"))
-    ggplot(l, aes(v, region, color = data)) + geom_vline(xintercept = 0, color = ink2, linewidth = 0.4) +
+    l$m <- factor(l$m, levels = c("R² (follows ups and downs)", "Mean bias (µg/m³)", "RMSE (µg/m³)"))
+    ref <- data.frame(m = factor(c("Mean bias (µg/m³)", "RMSE (µg/m³)"), levels = levels(l$m)), x = 0)
+    ggplot(l, aes(v, region, color = data)) + geom_vline(data = ref, aes(xintercept = x), color = ink2, linewidth = 0.4) +
       geom_point(size = 3.5) + facet_wrap(~m, scales = "free_x") +
-      scale_color_manual(values = c(Raw = pal[["gray"]], `EPA-corrected` = pal[["blue"]])) + labs(x = NULL, y = NULL) + theme_ag()
+      scale_color_manual(values = c(Raw = pal[["gray"]], `EPA-corrected` = pal[["blue"]])) + labs(x = NULL, y = NULL) + theme_ag(13)
   })
   output$p_meet <- renderPlot({
     l <- rbind(data.frame(region = ev$region, v = "Raw", pct = 100 * ev$meet_raw / ev$sensors),
@@ -311,26 +676,39 @@ server <- function(input, output, session) {
       scale_color_manual(values = c(Indoor = pal[["blue"]], Outdoor = pal[["orange"]])) + labs(x = NULL, y = "% of hours") + theme_ag()
   })
 
-  # CO2 & NOx
+  # CO2
   output$p_co2 <- renderPlot({
     x <- D$co2_network_offset; x$d <- as.Date(paste0(x$month, "-15"))
     ggplot(x, aes(d, offset)) + geom_hline(yintercept = 0, color = ink2, linewidth = 0.4) +
-      geom_line(color = pal[["blue"]], linewidth = 1) + labs(x = NULL, y = "Offset (ppm)") + theme_ag()
+      geom_line(color = pal[["blue"]], linewidth = 1) + labs(x = NULL, y = "ppm added to AirGradient readings") + theme_ag()
   })
   output$co2_text <- renderUI({
-    b <- D$co2_beaco2n_summary
-    tagList(p(sprintf("At %d outdoor AirGradient monitors within 2 km of a BEACO2N node, the median difference (node minus",
-                      b$sensors), sprintf("AirGradient) was %s ppm before correction and %s ppm after a network-wide offset, and",
-                      fmt(b$median_before, 1), fmt(b$median_network, 1)),
-              sprintf("the median absolute error fell from %s to %s ppm.", fmt(b$mae_before, 1), fmt(b$mae_network, 1))),
-            p("Outdoor daily minima stayed near 406–410 ppm from 2024 to 2026 while background CO2 rose past 425 ppm,",
-              "the signature of a baseline reset to about 400 ppm."),
-            note("Values are medians across monitors. Individual monitors are not shown."))
+    b <- bc
+    tagList(
+      p(sprintf("We compared %d outdoor AirGradient monitors with BEACO2N research nodes within 2 km.", b$sensors)),
+      tags$table(class = "table table-sm",
+        tags$thead(tags$tr(tags$th(""), tags$th("Typical difference (ppm)"), tags$th("Typical error (ppm)"))),
+        tags$tbody(
+          tags$tr(tags$td("Before correction"), tags$td(sprintf("%s (AirGradient lower)", fmt(b$absmed_before, 1))), tags$td(fmt(b$mae_before, 1))),
+          tags$tr(tags$td("Network-wide offset"), tags$td(fmt(b$absmed_network, 1)), tags$td(fmt(b$mae_network, 1))),
+          tags$tr(tags$td("Offset for each monitor"), tags$td(fmt(b$absmed_sensor, 1)), tags$td(fmt(b$mae_sensor, 1))))),
+      reads("AirGradient monitors read low before correction. The network-wide offset removes the average gap",
+            sprintf("(the median signed difference becomes %s ppm), but each monitor keeps its own offset, so correcting each", fmt(b$median_network, 1)),
+            "monitor separately works much better. Offsets for each monitor were fitted and tested on the same data, so",
+            "they are optimistic."),
+      p(class = "mt-3", "Across the whole network, outdoor daily minima stayed near 406–410 ppm from 2024 to 2026 while",
+        "the global background rose past 425 ppm. That is what a sensor that keeps resetting its lowest reading to about",
+        "400 ppm would show."),
+      note("Typical difference = median across monitors of the absolute median hourly difference (BEACO2N minus AirGradient).",
+           "Typical error = median across monitors of the mean absolute hourly error. Individual monitors are not shown."))
   })
+
+  # NOx
   output$p_nox <- renderPlot({
     x <- D$nox_region; x$region <- factor(x$region, levels = rev(x$region[order(x$auc_sensor_median)]))
     ggplot(x, aes(auc_sensor_median, region)) + geom_vline(xintercept = 0.5, color = ink2, linetype = 2) +
       geom_point(size = 4, color = pal[["blue"]]) + scale_x_continuous(limits = c(0.3, 0.7)) +
+      annotate("text", x = 0.5, y = 0.5, label = "chance", color = ink2, hjust = -0.1, size = 3.5) +
       labs(x = "Median AUC across sensors", y = NULL) + theme_ag()
   })
   output$p_noxd <- renderPlot({
@@ -364,7 +742,7 @@ server <- function(input, output, session) {
            caption = paste0("Indoor CO2 change: ", paste(sprintf("%+.0f", x$co2_anom), collapse = ", "), " ppm across the classes shown")) + theme_ag()
   })
   output$p_io <- renderPlot({
-    x <- D$smoke_paired_io
+    x <- sio
     l <- rbind(data.frame(region = x$region, d = "Clear days", v = x$io_clear), data.frame(region = x$region, d = "Smoke days", v = x$io_smoke))
     l$region <- factor(paste0(l$region, " (", x$homes[match(l$region, x$region)], ")"), levels = rev(paste0(x$region, " (", x$homes, ")")))
     ggplot(l, aes(v, region, color = d)) + geom_line(aes(group = region), color = grid, linewidth = 1.5) + geom_point(size = 3.5) +
@@ -397,7 +775,7 @@ server <- function(input, output, session) {
     l <- rbind(data.frame(level = x$level, n = "Cold nights", v = x$finf_cold), data.frame(level = x$level, n = "Warm nights", v = x$finf_warm))
     l <- l[!is.na(l$v), ]; l$level <- factor(l$level, levels = rev(x$level))
     ggplot(l, aes(v, level, color = n)) + geom_point(size = 3.5) + scale_color_manual(values = two) +
-      labs(x = "Indoor per unit outdoor PM2.5", y = NULL) + theme_ag()
+      labs(x = "Share of outdoor PM2.5 that gets in", y = NULL) + theme_ag()
   })
   output$p_heatsig <- renderPlot({
     x <- D$heat_outdoor_signature

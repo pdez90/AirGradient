@@ -2,7 +2,7 @@
 
 Analysis code for a study of the public AirGradient network (2019 to October 2026) by Priyanka deSouza (University of Colorado Denver). The study evaluates how well the monitors measure PM2.5, CO2 and NOx against government and research reference monitors, and uses the indoor monitors to compare how homes in different world regions respond to wildfire smoke and the heating season.
 
-An interactive summary of the results is in `app/`, a Shiny app that can be published on Posit Connect Cloud.
+An interactive summary of the results is online at https://01a23ca2-3544-e645-c57a-f789c60c5261.share.connect.posit.cloud/. Its source is in `app/`, a Shiny app published on Posit Connect Cloud.
 
 ## What is and is not in this repository
 
@@ -25,4 +25,4 @@ In brief, scripts 00 to 01 set up and clean the data, 02 to 08 pair monitors wit
 
 To run the app locally, install the packages `shiny`, `bslib`, `ggplot2` and `DT`, then run `shiny::runApp("app")` from the repository folder.
 
-To publish it on Posit Connect Cloud, create `app/manifest.json` once with `rsconnect::writeManifest(appDir = "app")`, commit it, and in Connect Cloud choose Publish, then Shiny, then this repository with `app/app.R` as the primary file. After rerunning the analysis, run `R/28_export_app_data.R`, which writes straight to `app/data`, then commit and push. Connect Cloud can republish automatically when the repository changes.
+To publish it on Posit Connect Cloud, create `app/manifest.json` once with `rsconnect::writeManifest(appDir = "app")`, commit it, and in Connect Cloud choose Publish, then Shiny, then this repository with `app/app.R` as the primary file. After rerunning the analysis, run `R/28_export_app_data.R`, which writes straight to `app/data`, then commit and push. The numbers quoted in the app text are read from these tables, so they update automatically. A few fixed facts from the paper (for example the 11 of 12 sensors that read lower after January 2025, and the published study values) are typed into `app/app.R` and only change if those analyses change. Connect Cloud can republish automatically when the repository changes.

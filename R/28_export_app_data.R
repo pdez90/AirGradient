@@ -125,7 +125,7 @@ wr(pa, "purpleair_comparison.csv")
 # ---- heating season -------------------------------------------------------------------------------
 keep <- function(x, cols) x[, intersect(c("level", "homes", cols, paste0("n_", cols)), names(x))]
 hcols <- c("cold_co2_night", "warm_co2_night", "cold_pct_h_over1000", "cold_indoor_temp", "aer", "aer_p75", "aer_drop",
-           "baseline_excess", "finf_cold", "finf_warm", "cold_in_pm", "warm_in_pm", "cold_io", "warm_io")
+           "baseline_excess", "finf_cold", "finf_warm", "cold_in_pm", "warm_in_pm", "cold_io", "warm_io", "pct_over1000")
 br <- blank_small(keep(rd("ventilation_global/by_region.csv"), hcols)); wr(br[br$homes >= 10, ], "heat_region.csv")
 bc <- blank_small(keep(rd("ventilation_global/by_country.csv"), hcols)); wr(bc[bc$homes >= 10, ], "heat_country.csv")
 md <- rd("ventilation_global/models.csv"); wr(md[md$term != "(Intercept)", ], "heat_region_models.csv")

@@ -83,6 +83,20 @@ H <- function(r, col) hr[[col]][hr$level == r]
 bc <- D$co2_beaco2n_summary
 nx <- D$nox_region
 sio <- D$smoke_paired_io
+# numbers quoted in the text, read from the data so that they follow any rerun of R/28_export_app_data.R
+pct <- function(x) paste0(round(x), "%")
+rng <- function(x, d = 0, k = 1) paste0(fmt(k * min(x), d), "–", fmt(k * max(x), d))
+th_bias <- fmt(-E("Thailand", "epa_bias"), 1)
+sbc <- D$smoke_by_class; sbc_na <- sbc[sbc$region == "North America" & substr(sbc$class, 1, 1) %in% c("2", "3", "4"), ]
+spt <- D$smoke_patterns
+lowpm <- function(r) sum(spt$pct[spt$region == r & grepl("lower PM", spt$pattern)])
+na_prot <- spt$median_ratio[spt$region == "North America"][1]
+pr_raw <- sm_mod[sm_mod$version == "EPA on ATM, raw RH" & grepl("protection", sm_mod$outcome) & sm_mod$region != "Southeast Asia", ]
+nie <- D$nox_indoor_events; nie_p <- function(pat) pct(nie$pct_nox_ge3[grepl(pat, nie$event)])
+co2o <- D$co2_network_offset; off_at <- function(m) fmt(co2o$offset[co2o$month == m], 1)
+n_purif <- D$behaviour_groups$homes[D$behaviour_groups$by == "purifier_like" & D$behaviour_groups$level %in% c("TRUE", "yes")]
+pac <- D$purpleair_comparison
+liang_hi <- pac[grepl("Liang", pac$study) & grepl("> 55", pac$metric) & pac$sample == "North America", ]
 
 # ---- UI -----------------------------------------------------------------------------------------
 ui <- page_navbar(
@@ -109,7 +123,7 @@ ui <- page_navbar(
         "government reference monitors? And what do the indoor monitors tell us about homes during wildfire smoke and in winter?"),
       p("The monitors measure PM2.5 well once they are corrected. With the U.S. EPA correction for PurpleAir sensors, applied",
         "with the sensor’s own humidity reading as AirGradient does, PM2.5 agreed well with reference monitors in the United",
-        "States, Canada and Europe. In Thailand the corrected values read about 6.5 µg/m³ too low at all concentrations, so",
+        "States, Canada and Europe. In Thailand the corrected values read about ", th_bias, " µg/m³ too low at all concentrations, so",
         "data from Southeast Asia need a regional correction. We found no steady decline as sensors aged, but a few sensors",
         "failed outright, and readings across the network shifted after Plantower changed its factory calibration, which made",
         "some batches of sensors read too low in clean air."),
@@ -183,7 +197,7 @@ ui <- page_navbar(
              fmt(E("United States", "raw_rmse"), 1), " to ", fmt(E("United States", "epa_rmse"), 1), " µg/m³, and raised the number of",
              " sensors meeting all EPA targets from ", E("United States", "meet_raw"), " to ", E("United States", "meet_epa"), " of ",
              E("United States", "sensors"), "."),
-      "The same correction worked about as well in Canada and Europe. In Thailand it read about 6.5 µg/m³ too low at every concentration, so Southeast Asia needs its own correction. A correction fitted to each region’s data removed this bias.",
+      paste0("The same correction worked about as well in Canada and Europe. In Thailand it read about ", th_bias, " µg/m³ too low at every concentration, so Southeast Asia needs its own correction. A correction fitted to each region’s data removed this bias."),
       "We applied the EPA correction to every AirGradient PM2.5 value in this study, indoors and outdoors, including all the smoke and heating-season results.",
       "We found no steady decline as sensors aged. A few sensors failed outright, and readings across the network dropped after January 2025, when more sensors from Plantower batches that read low in clean air were in use."),
     how(
@@ -306,7 +320,7 @@ ui <- page_navbar(
           "oceans:"),
         eq("offset<sub><i>m</i></sub> = NOAA background<sub><i>m</i></sub> − 5th percentile of outdoor daily minima<sub><i>m</i></sub>"),
         eq("CO<sub>2, corrected</sub> = CO<sub>2, raw</sub> + offset<sub><i>m</i></sub>"),
-        p("The offset grew from about +10.6 ppm in July 2024 to +14.2 ppm in July 2026, as background CO2 kept rising",
+        p(paste0("The offset grew from about +", off_at("2024-07"), " ppm in July 2024 to +", off_at("2026-07"), " ppm in July 2026,"), "as background CO2 kept rising",
           "while the sensors stayed pinned near 400 ppm."))),
     layout_columns(col_widths = c(6, 6),
       card_plot("Network offset against the global background", "p_co2", height = "360px",
@@ -357,7 +371,7 @@ ui <- page_navbar(
     layout_columns(col_widths = c(5, 7),
       card_plot("NOx index as a detector of outdoor NO2 rises", "p_nox", height = "360px",
         reads("every region with enough sensors sits at or below the dashed line at 0.5, so the index did no better",
-              "than chance. Other Asia (6 sensors) is the only group above 0.5, and only slightly."),
+              paste0("than chance. Other Asia (", nx$sensors[nx$region == "Other Asia"], " sensors) is the only group above 0.5, and only slightly.")),
         note("Area under the ROC curve for detecting hourly NO2 rises of ≥ 10 ppb, median across sensors.")),
       card(card_header("Daily cycle: NOx index vs NO2"),
            selectInput("nox_region", NULL, choices = unique(D$nox_diurnal$region), selected = "United States"),
@@ -365,8 +379,8 @@ ui <- page_navbar(
            reads("the index peaks in the early morning, hours before NO2 rises with the morning traffic. The index is",
                  "following something else, perhaps temperature or the adjustment of its own baseline."))),
     card_table("Indoor homes: how often the NOx index rises, by type of event", "t_noxin",
-      reads("the index rose at 14% of particle peaks but also at 12% of CO2 rises without any particle peak, against",
-            "2% of quiet hours. So indoor rises mostly mark activity and occupancy, not specifically gas cooking."))
+      reads(paste0("the index rose at ", nie_p("PM peaks"), " of particle peaks but also at ", nie_p("people arriving"), " of CO2 rises without any particle peak, against"),
+            paste(nie_p("quiet"), "of quiet hours. So indoor rises mostly mark activity and occupancy, not specifically gas cooking.")))
   ),
 
   # ---------------------------------------------------------------------------- Smoke
@@ -374,12 +388,12 @@ ui <- page_navbar(
     question("When wildfire smoke reaches a neighbourhood, how much of it gets inside homes, and do households in",
              "different parts of the world respond differently?"),
     takeaways(
-      "In North America, indoor PM2.5 rose by only 11–17% of the outdoor rise on smoke days.",
+      paste0("In North America, indoor PM2.5 rose by only ", rng(sbc_na$indoor_per_outdoor_rise, 0, 100), "% of the outdoor rise on smoke days."),
       paste0("Compared with what each home’s own clear days predicted, European homes had ", round(100 * (exp(eu_prot$estimate) - 1)),
              "% more indoor PM2.5 on smoke days than North American homes. This held under every calibration we tried and is",
              " the most robust smoke result."),
-      "The typical North American home was only modestly protected, with 8% less indoor PM2.5 than its clear days predicted. Homes varied widely.",
-      "North American homes also had more CO2 indoors on smoke days (about 20–60 ppm more), which fits closing windows or spending more time at home.",
+      paste0("The typical North American home was only modestly protected, with ", round(100 * (1 - na_prot)), "% less indoor PM2.5 than its clear days predicted. Homes varied widely."),
+      paste0("North American homes also had more CO2 indoors on smoke days (about ", rng(sbc_na$co2_anom), " ppm more), which fits closing windows or spending more time at home."),
       "In Southeast Asia, homes were already shut through the smoky dry season (January to April), so smoke days brought little further change."),
     how(
       step("Where the smoke data come from",
@@ -414,7 +428,7 @@ ui <- page_navbar(
           "resampling whole smoke episodes, so that homes hit by the same smoke are not treated as independent."))),
     layout_columns(col_widths = c(6, 6),
       card_plot("Indoor PM2.5 relative to each home’s clear-day level, vs North America", "p_prot",
-        reads("European, Oceanian and other Asian homes had 35–50% more indoor PM2.5 on smoke days than North American",
+        reads(paste0("European, Oceanian and other Asian homes had ", rng(100 * (exp(pr_raw$estimate) - 1)), "% more indoor PM2.5 on smoke days than North American"),
               "homes, relative to their own normal. Southeast Asia was no different. The three colours (calibration",
               "versions) agree, so the result does not depend on the correction."),
         note("Above 1 = less protection than North American homes. Bars are 95% confidence intervals.")),
@@ -433,7 +447,7 @@ ui <- page_navbar(
         reads("surface smoke is present on most days from January to April, and indoor/outdoor ratios are lowest then,",
               "consistent with homes being kept shut through the burning season."))),
     card_table("Smoke-day patterns: protection and CO2 change", "t_pat",
-      reads("in North America 37% of homes had less indoor PM2.5 than expected on smoke days, against 11% in Europe.",
+      reads(paste0("in North America ", pct(lowpm("North America")), " of homes had less indoor PM2.5 than expected on smoke days, against ", pct(lowpm("Europe")), " in Europe."),
             "Whether a home was protected was unrelated to how much its CO2 changed."),
       note("Lower PM: smoke-day indoor PM2.5 at most 0.8 of expected. CO2 up: at least +20 ppm."))
   ),
@@ -446,7 +460,7 @@ ui <- page_navbar(
     takeaways(
       paste0("On cold nights the median European home reached ", fmt(H("Europe", "cold_co2_night"), 0),
              " ppm of CO2, against ", fmt(H("North America", "cold_co2_night"), 0), " ppm in North America (about 20% higher).",
-             " In 19% of European homes the typical cold night was above 1,000 ppm, against 2% in North America."),
+             " In ", pct(H("Europe", "pct_over1000")), " of European homes the typical cold night was above 1,000 ppm, against ", pct(H("North America", "pct_over1000")), " in North America."),
       paste0("Air change rates measured from falling CO2 were similar (", fmt(H("Europe", "aer")), " per hour in Europe and ",
              fmt(H("North America", "aer")), " in North America), so the higher European CO2 does not come from slower air",
              " exchange. More people per room or longer closed periods at night could explain it."),
@@ -512,9 +526,9 @@ ui <- page_navbar(
              "say anything about its air?"),
     takeaways(
       "On ordinary days, North American AirGradient homes let in a similar share of outdoor particles to the PurpleAir homes studied by Liang et al. and Burke et al.",
-      "On heavily polluted days they let in less (night-time indoor/outdoor ratio 0.11 against 0.19 in California in 2020).",
+      paste0("On heavily polluted days they let in less (night-time indoor/outdoor ratio ", sub(" .*", "", liang_hi$airgradient), " against ", sub(" .*", "", liang_hi$published), " in California in 2020)."),
       "Several other studies found higher infiltration than ours: 0.24 in West Coast PurpleAir homes against 0.12–0.17 here, and more still in London and Santiago homes than in European AirGradient homes. Published air change rates (about 0.6–0.7 per hour in winter) are also higher than our 0.3.",
-      "Leaving out the 38 homes with an air-cleaner pattern barely changed these values, so a few filtered homes do not explain the difference.",
+      paste0("Leaving out the ", n_purif, " homes with an air-cleaner pattern barely changed these values, so a few filtered homes do not explain the difference."),
       "Census-tract and Canadian dissemination-area characteristics were only weakly related to ventilation and infiltration. They describe neighbourhoods rather than individual homes, so these are weak tests."),
     how(
       step("Recomputing published metrics",

@@ -103,6 +103,13 @@ co2o <- D$co2_network_offset; off_at <- function(m) fmt(co2o$offset[co2o$month =
 n_purif <- D$behaviour_groups$homes[D$behaviour_groups$by == "purifier_like" & D$behaviour_groups$level %in% c("TRUE", "yes")]
 pac <- D$purpleair_comparison
 liang_hi <- pac[grepl("Liang", pac$study) & grepl("> 55", pac$metric) & pac$sample == "North America", ]
+ohr <- D$overheat_region; OH <- function(r, col, hw = "local") ohr[[col]][ohr$rgroup == r & grepl(hw, ohr$heatwave)]
+psp <- D$pa_same_period
+PS <- function(net, pairing, metric, pm = "EPA-corrected") { v <- psp$value[psp$network == net & grepl(pairing, psp$pairing) &
+                                                                psp$pm == pm & startsWith(psp$metric, metric)]; if (length(v)) sub(" .*", "", v[1]) else "?" }
+PSn <- function(net, pairing, metric, pm = "EPA-corrected") psp$homes[psp$network == net & grepl(pairing, psp$pairing) & psp$pm == pm & startsWith(psp$metric, metric)][1]
+voce <- D$voc_episode; VE <- function(r, day, col = "voc_max_rise") voce[[col]][voce$rgroup == r & voce$day == day]
+vcl <- D$voc_class; vsurf <- vcl[vcl$rgroup %in% c("North America", "Europe") & grepl("^[234] surface", vcl$k), ]
 
 # ---- UI -----------------------------------------------------------------------------------------
 ui <- page_navbar(
@@ -141,7 +148,8 @@ ui <- page_navbar(
         "also had more CO2 indoors on smoke days, which suggests closed windows or more time at home, although the typical",
         "North American home was only modestly protected. In winter, European homes had about 20% higher night-time CO2 than",
         "North American homes even though air was exchanged at similar rates, and on summer nights they let in far more outdoor",
-        "particulate matter pollution."),
+        "particulate matter pollution. During heatwaves, European homes also got much hotter indoors than air-conditioned",
+        "North American homes."),
       note("The people who own these monitors chose to buy them and are mostly urban and higher-income. The results describe",
            "their homes, not the general population.")),
     card(card_header("How to use this site"),
@@ -152,10 +160,10 @@ ui <- page_navbar(
         tags$li(tags$b("Network: "), "where the monitors are and who owns them."),
         tags$li(tags$b("PM2.5 accuracy: "), "how well the particle readings match government reference monitors, and whether sensors age."),
         tags$li(tags$b("CO2: "), "how accurate the carbon dioxide readings are and why they read slightly low."),
-        tags$li(tags$b("NOx index: "), "whether the gas sensor’s NOx index can detect nitrogen dioxide pollution."),
+        tags$li(tags$b("NOx & VOC indices: "), "whether the gas sensor’s NOx index can detect nitrogen dioxide pollution, and whether its VOC index responds to smoke."),
         tags$li(tags$b("Wildfire smoke: "), "how much smoke gets into homes, and how homes in different regions respond."),
-        tags$li(tags$b("Heating season: "), "how well homes are ventilated in winter and how much outdoor air gets in across the seasons."),
-        tags$li(tags$b("Comparisons: "), "how these homes compare with other published studies and with their neighbourhoods."))),
+        tags$li(tags$b("Heating season & heatwaves: "), "how well homes are ventilated in winter, how much outdoor air gets in across the seasons, and how hot homes get in heatwaves."),
+        tags$li(tags$b("Comparisons: "), "how these homes compare with PurpleAir homes from the same years, with other published studies and with their neighbourhoods."))),
     card(card_header("Privacy"),
       p("Only aggregated results are shown. The site contains no raw measurements and no monitor locations, IDs or names.",
         "Groups with fewer than five homes or sensors are not shown, and countries with fewer than ten monitors are pooled."))
@@ -338,9 +346,10 @@ ui <- page_navbar(
   ),
 
   # ---------------------------------------------------------------------------- NOx
-  nav_panel("NOx index",
-    question("AirGradient monitors report a “NOx index”. Can it detect rises in nitrogen dioxide (NO2), a traffic",
-             "and combustion pollutant, outdoors, or gas cooking indoors?"),
+  nav_panel("NOx & VOC indices",
+    question("AirGradient monitors report a “NOx index” and a “VOC index”. Can the NOx index detect rises in nitrogen",
+             "dioxide (NO2), a traffic and combustion pollutant, outdoors, or gas cooking indoors? And does the VOC index",
+             "respond to wildfire smoke, which carries volatile organic compounds?"),
     takeaways(
       "The NOx index is not a concentration. It is a relative signal that says whether oxidising gases are higher than the sensor’s own recent normal.",
       paste0("We compared it with official NO2 monitors within 2 km: ", nx$sensors[nx$region == "United States"],
@@ -349,7 +358,10 @@ ui <- page_navbar(
              fmt(nx$auc_sensor_median[nx$region == "United States"]), " in the United States and ",
              fmt(nx$auc_sensor_median[nx$region == "Europe"]), " in Europe, where 0.5 means chance)."),
       "The daily cycles show why. The index peaks around 4 am, while NO2 rises most with the morning commute at 6–8 am.",
-      "Indoors the index rose about as often when people came home (a CO2 rise without any particle peak) as at cooking-time particle peaks, so it cannot identify gas cooking on its own."),
+      "Indoors the index rose about as often when people came home (a CO2 rise without any particle peak) as at cooking-time particle peaks, so it cannot identify gas cooking on its own.",
+      paste0("The VOC index barely responded to wildfire smoke indoors. On surface-smoke days its daily maximum rose by only ",
+             fmt(min(vsurf$rise_daily_max), 0), "–", fmt(max(vsurf$rise_daily_max), 0), " index points in North America and Europe, and about",
+             " half of homes showed any rise, which is what chance would give. Like the NOx index, it keeps resetting to its own recent average.")),
     how(
       step("What is the NOx index?",
         p("The index comes from a Sensirion SGP41 metal-oxide gas sensor. The sensor responds to oxidising gases, mainly",
@@ -375,7 +387,15 @@ ui <- page_navbar(
         p("Gas stoves release NO2, so an index rise at a cooking-time particle peak might signal gas cooking. To test this",
           "we also counted index rises at events with no particle peak: CO2 rising by 200 ppm or more (people arriving),",
           "humidity rising (showers), temperature rising (heating) and quiet hours. A gas-cooking signal should appear at",
-          "particle peaks much more often than at these other events."))),
+          "particle peaks much more often than at these other events.")),
+      step("The VOC index on smoke days",
+        p("The VOC index comes from the same SGP41 sensor. It sits at 100 when conditions match the sensor’s own average",
+          "over roughly the past day and rises when volatile organic compounds increase faster than that. Because a daily",
+          "average stays close to 100 by design, we used each day’s maximum and the hours at or above 200, and compared",
+          "each home’s smoke days with its smoke-free days in the same calendar month:"),
+        eq("rise in daily maximum = max VOC index on a smoke day − median daily maximum on smoke-free days in that month"),
+        p("We also followed homes from 2 days before to 4 days after the first day of a smoke episode, to see whether the",
+          "index responds when smoke first arrives and then adapts."))),
     layout_columns(col_widths = c(5, 7),
       card_plot("NOx index as a detector of outdoor NO2 rises", "p_nox", height = "360px",
         reads("every region with enough sensors sits at or below the dashed line at 0.5, so the index did no better",
@@ -388,7 +408,13 @@ ui <- page_navbar(
                  "following something else, perhaps temperature or the adjustment of its own baseline."))),
     card_table("Indoor homes: how often the NOx index rises, by type of event", "t_noxin",
       reads(paste0("the index rose at ", nie_p("PM peaks"), " of particle peaks but also at ", nie_p("people arriving"), " of CO2 rises without any particle peak, against"),
-            paste(nie_p("quiet"), "of quiet hours. So indoor rises mostly mark activity and occupancy, not specifically gas cooking.")))
+            paste(nie_p("quiet"), "of quiet hours. So indoor rises mostly mark activity and occupancy, not specifically gas cooking."))),
+    layout_columns(col_widths = c(5, 7),
+      card_plot("VOC index through the first days of a smoke episode", "p_voc", height = "360px",
+        reads(paste0("indoor PM2.5 jumps on the first smoke day, but the VOC index barely moves (", fmt(VE("North America", 0), 1),
+                     " points in North America) and then falls below normal as its baseline adapts."))),
+      card_table("VOC index on smoke days compared with the same home’s smoke-free days", "t_voc",
+        note("Index 100 = the sensor’s own recent average. Medians per home, then across homes.")))
   ),
 
   # ---------------------------------------------------------------------------- Smoke
@@ -466,7 +492,8 @@ ui <- page_navbar(
   nav_panel("Heating season",
     question("In winter people close windows and heat their homes, and in summer they open windows or run air",
              "conditioning. What do the monitors show about how well homes are ventilated in winter, how much outdoor",
-             "particle pollution gets in across the seasons, and whether this differs between regions?"),
+             "particle pollution gets in across the seasons, how hot homes get during heatwaves, and whether this differs",
+             "between regions?"),
     takeaways(
       paste0("On cold nights the median European home reached ", fmt(H("Europe", "cold_co2_night"), 0),
              " ppm of CO2, compared with ", fmt(H("North America", "cold_co2_night"), 0), " ppm in North America (about 20% higher).",
@@ -480,6 +507,10 @@ ui <- page_navbar(
              "% of outdoor particulate matter pollution, compared with ", round(100 * H("North America", "finf_warm")), "% in North America, which suggests",
              " open windows in Europe and closed, air-conditioned homes in North America."),
       "Outdoors, European cities show an evening rise in PM2.5 on cold days that matches wood burning for heat. So opening windows to ventilate in winter may also let in smoke from neighbours’ stoves.",
+      paste0("During heatwaves the indoor daily mean rose ", fmt(OH("Europe", "indoor_mean_rise"), 1), " °C in European homes but only ",
+             fmt(OH("North America", "indoor_mean_rise"), 1), " °C in North American homes. On most heatwave nights ",
+             round(OH("Europe", "pct_homes_night_over26")), "% of European homes stayed above 26 °C, the bedroom limit used in English",
+             " overheating guidance, compared with ", round(OH("North America", "pct_homes_night_over26")), "% in North America."),
       "Indoor CO2 levels are lower bounds because of the sensors’ baseline correction (see the CO2 page)."),
     how(
       step("Cold and warm days",
@@ -512,7 +543,19 @@ ui <- page_navbar(
           "days but not on warm days is a sign of residential heating.")),
       step("Comparing regions",
         p("Regional differences were tested with linear models across homes, for example log(night-time CO2) or",
-          "F", tags$sub("inf"), " on region, with North America as the reference (table at the bottom)."))),
+          "F", tags$sub("inf"), " on region, with North America as the reference (table at the bottom).")),
+      step("Heatwaves and indoor overheating",
+        p("We used the indoor monitors’ temperature in the warm season (May–September, or November–March south of the",
+          "equator). The main heatwave definition was at least 2 consecutive days with an outdoor daily mean above that",
+          "home’s own 95th percentile of warm-season days, which adapts to the local climate. As a check we also used a",
+          "fixed threshold of an outdoor daily mean of 27 °C or more. Each home’s heatwave days were compared with its other",
+          "warm-season days:"),
+        eq("indoor rise = mean indoor temperature on heatwave days − mean on other warm-season days"),
+        eq("indoor / outdoor rise = indoor rise ÷ outdoor rise"),
+        p("A ratio of 0 means the home stayed at the same temperature however hot it got outside, and 1 means it warmed as",
+          "much as the outdoor air. We also counted homes whose night-time (midnight–5 am) indoor temperature stayed above",
+          "26 °C on most heatwave nights, the bedroom limit in the CIBSE TM59 overheating guidance. Monitor placement is not",
+          "known and outdoor monitors may read warm in sun, so absolute temperatures are approximate."))),
     layout_columns(col_widths = c(4, 4, 4),
       card_plot("Night-time CO2 on cold days", "p_co2n", height = "330px",
         reads("European homes run higher than North American ones. The dashed line marks 1,000 ppm.")),
@@ -529,7 +572,16 @@ ui <- page_navbar(
       card_table("Countries with at least 10 indoor homes", "t_country")),
     card_table("Regional differences relative to North America (linear models across homes)", "t_hmod",
       note("For log night CO2, an estimate of 0.18 means about 20% higher (e^0.18 = 1.20). Other estimates are differences",
-           "in the units shown (per hour, or share of outdoor particulate matter pollution)."))
+           "in the units shown (per hour, or share of outdoor particulate matter pollution).")),
+    layout_columns(col_widths = c(6, 6),
+      card_plot("Indoor temperature by outdoor temperature, warm season", "p_hwbin", height = "380px",
+        reads("North American homes level off near 24 °C indoors once it is warmer than about 24 °C outside, as expected",
+              "with air conditioning. European homes keep warming as the outdoor temperature rises.")),
+      card_plot("During heatwaves", "p_hwreg", height = "380px",
+        reads("how much each home warmed indoors on heatwave days, and the share of homes that stayed above 26 °C on",
+              "most heatwave nights. Both heatwave definitions give the same picture."))),
+    card_table("Heatwave days compared with other warm-season days in the same home (medians across homes)", "t_heatwave",
+      note("Temperatures in °C. Regions with at least 10 homes."))
   ),
 
   # ---------------------------------------------------------------------------- Comparisons
@@ -537,8 +589,14 @@ ui <- page_navbar(
     question("Are the AirGradient homes like the homes in other published studies, and does a home’s neighbourhood",
              "say anything about its air?"),
     takeaways(
-      htx("On ordinary days, North American AirGradient homes let in a similar share of outdoor particulate matter pollution",
-          " to the PurpleAir homes studied by ", cite("Liang et al. (2021)", "liang"), " and ", cite("Burke et al. (2022)", "burke"), "."),
+      paste0("We built ", format(PSn("PurpleAir", "PurpleAir", "home-days"), big.mark = ","), " PurpleAir indoor/outdoor pairs in the",
+             " lower 48 states for January 2022 to August 2025 and processed them exactly like the AirGradient homes. Measured the",
+             " same way, AirGradient homes let in about half as much outdoor particulate matter pollution (night-time infiltration ",
+             PS("AirGradient", "any outdoor", "night infiltration"), ", compared with ", PS("PurpleAir", "PurpleAir", "night infiltration"),
+             " in PurpleAir homes). So the different study periods do not explain why these homes let in less than published PurpleAir homes."),
+      htx("On the ratio metrics published for PurpleAir homes, North American AirGradient homes looked similar on ordinary days to",
+          " the homes studied by ", cite("Liang et al. (2021)", "liang"), " and ", cite("Burke et al. (2022)", "burke"),
+          ". These ratios depend strongly on the PM2.5 correction at low concentrations, so the infiltration comparison above is more reliable."),
       htx("On heavily polluted days they let in less (night-time indoor/outdoor ratio ", sub(" .*", "", liang_hi$airgradient),
           ", compared with ", sub(" .*", "", liang_hi$published), " in California homes in 2020, ", cite("Liang et al. 2021", "liang"), ")."),
       htx("Several other studies found higher infiltration than ours. West Coast PurpleAir homes let in a median 24% of outdoor",
@@ -557,6 +615,12 @@ ui <- page_navbar(
           "to the originals as possible: the geometric-mean indoor/outdoor ratio of Liang et al. (2021), the smoke-day",
           "increases of O’Dell et al. (2023) and the distributed-lag infiltration of Burke et al. (2022). The second table",
           "compares infiltration and air change rates with other published studies of homes.")),
+      step("PurpleAir homes in the same years",
+        p("From an archive of hourly PurpleAir data, each indoor PurpleAir was paired every month with the nearest outdoor",
+          "PurpleAir within 100 m. PM2.5 was corrected with the same EPA equation (applied to the mean of the two CF=1",
+          "channels with the sensor’s own humidity), and days, nights and smoke days were defined exactly as for the",
+          "AirGradient homes, over the same months (January 2022 to August 2025, when the archive ends). Most AirGradient",
+          "indoor monitors were installed later, so this comparison uses the AirGradient homes that were running then.")),
       step("Neighbourhood data",
         p("U.S. homes were linked to their 2020 census tract (American Community Survey 2020–2024) and Canadian homes to",
           "their 2021 Census dissemination area. Each home took on its neighbourhood’s median income, housing age, share",
@@ -567,6 +631,12 @@ ui <- page_navbar(
           "indoor peaks clear. Homes in the top quarter for loss rate and bottom quarter for infiltration were classed as",
           "likely running air cleaners. Homes whose indoor temperature reached 30 °C on hot days were classed as probably",
           "lacking air conditioning."))),
+    layout_columns(col_widths = c(5, 7),
+      card_plot("Smoke days, same years and area: indoor rise per outdoor rise", "p_pasame", height = "360px",
+        reads("on surface-smoke days, indoor PM2.5 in AirGradient homes rose by a smaller share of the outdoor rise than in",
+              "PurpleAir homes at every smoke level.")),
+      card_table("PurpleAir and AirGradient homes, January 2022 to August 2025, processed the same way", "t_pasame",
+        note("Medians (IQR) across homes. Uncorrected = the raw Plantower output, for PurpleAir only."))),
     card_table("AirGradient homes compared with published PurpleAir indoor/outdoor studies", "t_pa",
       note("Liang et al. 2021 (1,400 California buildings), O’Dell et al. 2023 (western U.S.), Burke et al. 2022",
            "(1,520 U.S. homes). Study periods differ: 2020 for Liang and O’Dell, 2022–2026 here.")),
@@ -823,6 +893,74 @@ server <- function(input, output, session) {
     x <- D$heat_country[, c("level", "homes", "cold_co2_night", "aer", "finf_cold", "finf_warm", "cold_in_pm", "warm_in_pm")]
     names(x) <- c("Country", "Homes", "Night CO2, cold days (ppm)", "Air changes per hour", "Finf cold", "Finf warm", "Indoor PM2.5 cold", "Indoor PM2.5 warm")
     dt(x)
+  })
+  hwr <- ohr[ohr$rgroup %in% c("North America", "Europe", "Southeast Asia", "Oceania", "Other Asia"), ]
+  output$p_hwbin <- renderPlot({
+    x <- D$overheat_bins; x <- x[x$rgroup %in% c("North America", "Europe"), ]
+    x$bin <- factor(x$bin, levels = c("<15", "15-20", "20-24", "24-27", "27-30", ">=30"))
+    l <- rbind(data.frame(rg = x$rgroup, bin = x$bin, m = "Indoor daily mean", v = x$in_mean),
+               data.frame(rg = x$rgroup, bin = x$bin, m = "Indoor night (00–05 h)", v = x$in_night))
+    ggplot(l, aes(bin, v, color = rg, group = rg)) + geom_line(linewidth = 1) + geom_point(size = 2.8) + facet_wrap(~m) +
+      scale_color_manual(values = c(`North America` = pal[["blue"]], Europe = pal[["orange"]])) +
+      labs(x = "Outdoor daily mean (°C)", y = "Indoor temperature (°C)") + theme_ag(13)
+  })
+  output$p_hwreg <- renderPlot({
+    x <- hwr; x$hw <- factor(ifelse(grepl("local", x$heatwave), "Local 95th percentile", "Fixed threshold"), levels = c("Local 95th percentile", "Fixed threshold"))
+    l <- rbind(data.frame(rg = x$rgroup, hw = x$hw, m = "Indoor daily-mean rise (°C)", v = x$indoor_mean_rise),
+               data.frame(rg = x$rgroup, hw = x$hw, m = "Homes above 26 °C on most heatwave nights (%)", v = x$pct_homes_night_over26))
+    l$rg <- factor(l$rg, levels = rev(c("North America", "Europe", "Oceania", "Other Asia", "Southeast Asia")))
+    l$m <- factor(l$m, levels = unique(l$m))
+    ggplot(l, aes(v, rg, color = hw)) + geom_point(size = 3.5, position = position_dodge(width = 0.5)) + facet_wrap(~m, scales = "free_x") +
+      scale_color_manual(values = setNames(c(pal[["blue"]], pal[["gray"]]), c("Local 95th percentile", "Fixed threshold")),
+                         labels = c("Local 95th percentile", "Outdoor daily mean of 27 °C or more")) +
+      labs(x = NULL, y = NULL) + theme_ag(13)
+  })
+  output$t_heatwave <- renderDT({
+    x <- hwr[, c("heatwave", "rgroup", "homes", "hw_days", "outdoor_hw", "outdoor_rise", "indoor_mean_rise", "indoor_per_outdoor",
+                 "indoor_night_hw", "hours_ge26", "pct_homes_night_over26", "pct_homes_max_over30")]
+    x$heatwave <- ifelse(grepl("local", x$heatwave), "Local 95th percentile", "Fixed, 27 °C")
+    names(x) <- c("Heatwave definition", "Region", "Homes", "Heatwave days (median)", "Outdoor, heatwave days", "Outdoor rise",
+                  "Indoor rise", "Indoor / outdoor rise", "Indoor night, heatwave days", "Hours ≥ 26 °C a day",
+                  "% homes > 26 °C at night", "% homes ≥ 30 °C max"); dt(x, 2)
+  })
+  output$p_voc <- renderPlot({
+    x <- voce[voce$rgroup %in% c("North America", "Europe"), ]
+    l <- rbind(data.frame(rg = x$rgroup, day = x$day, m = "VOC index: change in daily maximum", v = x$voc_max_rise),
+               data.frame(rg = x$rgroup, day = x$day, m = "Indoor PM2.5: change (µg/m³)", v = x$indoor_pm_rise))
+    ggplot(l, aes(day, v, color = rg)) + geom_hline(yintercept = 0, color = ink2, linewidth = 0.4) +
+      geom_vline(xintercept = 0, color = ink2, linetype = 2) + geom_line(linewidth = 1) + geom_point(size = 2.5) +
+      facet_wrap(~m, ncol = 1, scales = "free_y") +
+      scale_color_manual(values = c(`North America` = pal[["blue"]], Europe = pal[["orange"]])) +
+      labs(x = "Days from the first smoke day", y = NULL) + theme_ag(13)
+  })
+  output$t_voc <- renderDT({
+    x <- vcl[, c("rgroup", "k", "homes", "voc_max", "rise_daily_max", "pct_homes_max_up", "extra_hours_ge200", "indoor_pm_rise")]
+    x$k <- substring(x$k, 3)
+    names(x) <- c("Region", "Smoke class", "Homes", "Daily max (index)", "Rise in daily max", "% homes with a rise",
+                  "Extra hours ≥ 200", "Indoor PM2.5 rise (µg/m³)"); dt(x, 1)
+  })
+  output$p_pasame <- renderPlot({
+    x <- D$pa_same_period_class; x <- x[x$network != "AirGradient, 100 m", ]
+    x$network <- ifelse(x$network == "PurpleAir", "PurpleAir homes", "AirGradient homes")
+    x$k <- factor(x$k, levels = c("+5 to 15", "+15 to 35", "+35 or more"))
+    ggplot(x, aes(k, in_per_out, fill = network)) + geom_col(position = position_dodge(width = 0.8), width = 0.75, color = "white", linewidth = 0.5) +
+      scale_fill_manual(values = c(`PurpleAir homes` = pal[["violet"]], `AirGradient homes` = pal[["blue"]])) +
+      labs(x = "Smoke class (outdoor PM2.5 rise, µg/m³)", y = "Indoor rise / outdoor rise") + theme_ag()
+  })
+  output$t_pasame <- renderDT({
+    x <- psp; x <- x[x$metric != "home-days", ]
+    x$col <- ifelse(x$network == "PurpleAir", paste0("PurpleAir, ", x$pm),
+                    ifelse(grepl("within 100 m", x$pairing), "AirGradient, monitor within 100 m", "AirGradient, any outdoor reference"))
+    x$col[grepl("^AirGradient", x$col) & x$pm == "uncorrected"] <- NA
+    x <- x[!is.na(x$col), ]
+    x$metric <- gsub("ug/m3", "µg/m³", x$metric)
+    x$value <- gsub("-", "\u2212", sub("\\((-?[0-9.]+)-(-?[0-9.]+)\\)", "(\\1 to \\2)", gsub("IQR ", "", x$value)))
+    x$value <- gsub("\u2212>", "\u2192", x$value)
+    w <- reshape(x[, c("metric", "col", "value")], idvar = "metric", timevar = "col", direction = "wide")
+    names(w) <- sub("^value\\.", "", names(w)); names(w)[1] <- "Metric"
+    keep <- intersect(c("Metric", "PurpleAir, EPA-corrected", "PurpleAir, uncorrected", "AirGradient, any outdoor reference",
+                        "AirGradient, monitor within 100 m"), names(w))
+    datatable(w[, keep], rownames = FALSE, options = list(dom = "t", pageLength = 20, scrollX = TRUE))
   })
   output$t_hmod <- renderDT({ x <- D$heat_region_models; names(x) <- c("Outcome", "Region", "Estimate", "SE", "p", "Homes"); dt(x, 3) })
 

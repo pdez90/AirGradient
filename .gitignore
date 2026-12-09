@@ -6,10 +6,9 @@
 !/R/
 !/app/
 
-# R/: scripts only (no keys, credentials, logs or backups)
+# R/: R analysis scripts only (no keys, credentials, logs, backups, paper-building code or data)
 /R/*
 !/R/*.R
-!/R/*.py
 
 # app/: the Shiny app, its aggregated summary data and the deployment manifest
 /app/*

@@ -8,7 +8,7 @@
 #   data/derived/ag_sites.csv                           all sites (00)
 #   data/derived/climate/county_climate_zones_2021.csv  PNNL county climate zones
 #        (Building America zone + IECC 2021 zone), parsed from the PNNL guide
-#        (PNNL-32722) by R/18a_parse_climate_zones.py
+#        (PNNL-32722) by R/18a_parse_climate_zones.R
 #   data/raw/recs2020_public_v7.csv                     EIA RECS 2020 microdata
 #   data/derived/behaviour/home_behaviour.csv           AC proxy (16), optional
 #   Census cartographic county boundaries (cb_2023_us_county_500k, downloaded once)

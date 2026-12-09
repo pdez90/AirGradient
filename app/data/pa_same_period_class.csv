@@ -1,0 +1,10 @@
+"network","k","sensors","out_rise","in_rise","in_per_out"
+"PurpleAir","+5 to 15",2557,7.09,2.44,0.34
+"PurpleAir","+15 to 35",1567,21.32,4.55,0.21
+"PurpleAir","+35 or more",1388,48.46,8.15,0.17
+"AirGradient, 100 m","+5 to 15",41,7.54,0.66,0.09
+"AirGradient, 100 m","+15 to 35",25,20.74,1.15,0.06
+"AirGradient, 100 m","+35 or more",15,47.7,4.61,0.1
+"AirGradient, any outdoor ref","+5 to 15",181,7.17,0.79,0.11
+"AirGradient, any outdoor ref","+15 to 35",118,20.02,2.73,0.14
+"AirGradient, any outdoor ref","+35 or more",57,44.77,4.54,0.1

@@ -1,0 +1,29 @@
+"heatwave","outcome","region","estimate","se","p","homes"
+"local 95th percentile, 2+ days","d_mean","Europe",1.511,0.118,2.3e-37,1160
+"local 95th percentile, 2+ days","d_mean","Oceania",0.25,0.372,0.5,1160
+"local 95th percentile, 2+ days","d_mean","Other",0.021,0.473,0.96,1160
+"local 95th percentile, 2+ days","d_mean","Other Asia",0.102,0.234,0.66,1160
+"local 95th percentile, 2+ days","d_mean","Southeast Asia",0.39,0.193,0.043,1160
+"local 95th percentile, 2+ days","d_night","Europe",1.35,0.113,1.2e-32,1159
+"local 95th percentile, 2+ days","d_night","Oceania",0.175,0.312,0.58,1159
+"local 95th percentile, 2+ days","d_night","Other",0.079,0.42,0.85,1159
+"local 95th percentile, 2+ days","d_night","Other Asia",0.302,0.347,0.38,1159
+"local 95th percentile, 2+ days","d_night","Southeast Asia",0.383,0.202,0.058,1159
+"local 95th percentile, 2+ days","in_night_hw","Europe",2.745,0.18,2.1e-52,1159
+"local 95th percentile, 2+ days","in_night_hw","Oceania",0.532,0.598,0.37,1159
+"local 95th percentile, 2+ days","in_night_hw","Other",1.785,0.808,0.027,1159
+"local 95th percentile, 2+ days","in_night_hw","Other Asia",3.884,0.842,4e-06,1159
+"local 95th percentile, 2+ days","in_night_hw","Southeast Asia",4.586,0.394,2.2e-31,1159
+"local 95th percentile, 2+ days","slope","Europe",0.162,0.013,1.1e-33,1147
+"local 95th percentile, 2+ days","slope","Oceania",0.112,0.047,0.018,1147
+"local 95th percentile, 2+ days","slope","Other",0.012,0.08,0.88,1147
+"local 95th percentile, 2+ days","slope","Other Asia",0.024,0.042,0.58,1147
+"local 95th percentile, 2+ days","slope","Southeast Asia",0.087,0.062,0.16,1147
+"outdoor daily mean >= 27 C","d_mean","Europe",1.512,0.117,2.2e-38,900
+"outdoor daily mean >= 27 C","d_mean","Oceania",0.482,0.303,0.11,900
+"outdoor daily mean >= 27 C","d_night","Europe",1.316,0.109,2.3e-33,899
+"outdoor daily mean >= 27 C","d_night","Oceania",0.605,0.29,0.037,899
+"outdoor daily mean >= 27 C","in_night_hw","Europe",2.77,0.176,7.3e-56,899
+"outdoor daily mean >= 27 C","in_night_hw","Oceania",1.398,0.533,0.0087,899
+"outdoor daily mean >= 27 C","slope","Europe",0.179,0.015,2e-34,900
+"outdoor daily mean >= 27 C","slope","Oceania",0.118,0.053,0.028,900

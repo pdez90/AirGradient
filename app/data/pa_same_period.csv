@@ -1,0 +1,48 @@
+"network","pairing","pm","metric","value","homes"
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","home-days","1,530,779",4307
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","GM night I/O, outdoor < 35 ug/m3 (Liang 2021: 0.42)","1.10 (IQR 0.88-1.33)",3725
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","GM night I/O, outdoor > 55.4 ug/m3 (Liang 2021: 0.19)","0.12 (IQR 0.09-0.34)",383
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","night infiltration slope Finf (slopes > 1 removed)","0.17 (0.08-0.31)",2943
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","indoor PM2.5, smoke-impacted minus smoke-free days (ug/m3) (O'Dell: +4.2)","0.35 (-0.02-0.90)",2804
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","same, percent (O'Dell: +82%)","+8%",2804
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","indoor rise per 10 ug/m3 outdoor on smoke days (O'Dell: 2.1)","2.84 (1.40-4.82)",2076
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","share of homes with I/O < 1 on smoke days","68%",2804
+"PurpleAir","outdoor PurpleAir within 100 m","EPA-corrected","I/O ratio, clear days -> surface-smoke days","1.04 -> 0.49",1819
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","home-days","1,530,779",4307
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","GM night I/O, outdoor < 35 ug/m3 (Liang 2021: 0.42)","0.18 (IQR 0.10-0.51)",3668
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","GM night I/O, outdoor > 55.4 ug/m3 (Liang 2021: 0.19)","0.13 (IQR 0.07-0.34)",756
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","night infiltration slope Finf (slopes > 1 removed)","0.22 (0.11-0.36)",3037
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","indoor PM2.5, smoke-impacted minus smoke-free days (ug/m3) (O'Dell: +4.2)","0.98 (0.25-2.20)",2804
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","same, percent (O'Dell: +82%)","+70%",2804
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","indoor rise per 10 ug/m3 outdoor on smoke days (O'Dell: 2.1)","3.34 (1.73-5.51)",2180
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","share of homes with I/O < 1 on smoke days","89%",2804
+"PurpleAir","outdoor PurpleAir within 100 m","uncorrected","I/O ratio, clear days -> surface-smoke days","0.32 -> 0.34",1819
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","home-days","13,013",44
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","GM night I/O, outdoor < 35 ug/m3 (Liang 2021: 0.42)","0.45 (IQR 0.32-0.73)",44
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","night infiltration slope Finf (slopes > 1 removed)","0.08 (0.02-0.22)",40
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","indoor PM2.5, smoke-impacted minus smoke-free days (ug/m3) (O'Dell: +4.2)","-0.07 (-0.40-0.26)",44
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","same, percent (O'Dell: +82%)","-3%",44
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","indoor rise per 10 ug/m3 outdoor on smoke days (O'Dell: 2.1)","1.37 (0.75-4.10)",32
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","share of homes with I/O < 1 on smoke days","98%",44
+"AirGradient","outdoor AirGradient within 100 m","EPA-corrected","I/O ratio, clear days -> surface-smoke days","0.60 -> 0.27",29
+"AirGradient","outdoor AirGradient within 100 m","uncorrected","home-days","13,013",44
+"AirGradient","outdoor AirGradient within 100 m","uncorrected","indoor PM2.5, smoke-impacted minus smoke-free days (ug/m3) (O'Dell: +4.2)","0.17 (0.00-0.92)",44
+"AirGradient","outdoor AirGradient within 100 m","uncorrected","same, percent (O'Dell: +82%)","+60%",44
+"AirGradient","outdoor AirGradient within 100 m","uncorrected","indoor rise per 10 ug/m3 outdoor on smoke days (O'Dell: 2.1)","1.93 (0.95-3.40)",33
+"AirGradient","outdoor AirGradient within 100 m","uncorrected","share of homes with I/O < 1 on smoke days","98%",44
+"AirGradient","outdoor AirGradient within 100 m","uncorrected","I/O ratio, clear days -> surface-smoke days","0.04 -> 0.14",29
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","home-days","73,669",245
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","GM night I/O, outdoor < 35 ug/m3 (Liang 2021: 0.42)","0.41 (IQR 0.27-0.67)",201
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","GM night I/O, outdoor > 55.4 ug/m3 (Liang 2021: 0.19)","0.13 (IQR 0.06-0.36)",10
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","night infiltration slope Finf (slopes > 1 removed)","0.11 (0.03-0.25)",176
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","indoor PM2.5, smoke-impacted minus smoke-free days (ug/m3) (O'Dell: +4.2)","-0.09 (-0.47-0.25)",194
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","same, percent (O'Dell: +82%)","-4%",194
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","indoor rise per 10 ug/m3 outdoor on smoke days (O'Dell: 2.1)","2.29 (0.98-4.60)",132
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","share of homes with I/O < 1 on smoke days","96%",194
+"AirGradient","any outdoor reference (100 m or 25 km median)","EPA-corrected","I/O ratio, clear days -> surface-smoke days","0.51 -> 0.25",130
+"AirGradient","any outdoor reference (100 m or 25 km median)","uncorrected","home-days","73,669",245
+"AirGradient","any outdoor reference (100 m or 25 km median)","uncorrected","indoor PM2.5, smoke-impacted minus smoke-free days (ug/m3) (O'Dell: +4.2)","0.32 (0.02-1.34)",194
+"AirGradient","any outdoor reference (100 m or 25 km median)","uncorrected","same, percent (O'Dell: +82%)","+92%",194
+"AirGradient","any outdoor reference (100 m or 25 km median)","uncorrected","indoor rise per 10 ug/m3 outdoor on smoke days (O'Dell: 2.1)","2.44 (1.10-4.81)",140
+"AirGradient","any outdoor reference (100 m or 25 km median)","uncorrected","share of homes with I/O < 1 on smoke days","96%",194
+"AirGradient","any outdoor reference (100 m or 25 km median)","uncorrected","I/O ratio, clear days -> surface-smoke days","0.08 -> 0.15",130

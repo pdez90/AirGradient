@@ -1,0 +1,23 @@
+"rgroup","k","homes","voc_max","rise_daily_max","pct_homes_max_up","rise_daily_mean","extra_hours_ge200","extra_hours_ge300","indoor_pm_rise"
+"Europe","1 plume/fire, no ground rise",299,259.5,-2,48.49,-0.38,-0.7,-0.6,0.06
+"Europe","2 surface +5-15",274,263.75,1.12,51.09,4.11,-0.1,-0.52,3.92
+"Europe","3 surface +15-35",153,261,2,51.63,3.17,-0.53,-0.42,5.33
+"Europe","4 surface +35",48,260,2,50,5.92,0.05,-0.5,10.02
+"Europe","5 PM +15, no plume/fire",186,285,1.5,51.61,1.57,-0.58,-0.64,4.79
+"North America","1 plume/fire, no ground rise",1099,229.5,-3,44.59,-2.02,-0.9,-0.48,0.06
+"North America","2 surface +5-15",769,236,1,51.37,2.54,-0.61,-0.42,1.05
+"North America","3 surface +15-35",327,231,4,52.91,4.29,-0.55,-0.38,3.05
+"North America","4 surface +35",147,241.5,4,52.38,2.79,-0.67,-0.38,7.72
+"North America","5 PM +15, no plume/fire",288,272.5,12.75,56.94,9.52,-0.1,-0.47,0.78
+"Oceania","1 plume/fire, no ground rise",52,255,1.25,50,1.88,-0.46,-0.56,0.28
+"Oceania","2 surface +5-15",39,246,12,56.41,8.54,-0.11,-0.42,3.02
+"Oceania","3 surface +15-35",20,278.5,25,60,13.32,-0.07,-0.29,7.07
+"Oceania","5 PM +15, no plume/fire",19,285,7.5,52.63,0,0.5,-0.45,4.67
+"Other Asia","1 plume/fire, no ground rise",15,247,10,66.67,5.12,-0.12,-0.32,-0.28
+"Other Asia","2 surface +5-15",12,283.5,2.12,50,-1.77,-0.14,-0.37,2.6
+"Other Asia","3 surface +15-35",10,278.5,3,50,-3.92,0.02,-0.47,7.59
+"Southeast Asia","1 plume/fire, no ground rise",46,267.5,-4.25,41.3,-2.17,-0.83,-0.36,0.24
+"Southeast Asia","2 surface +5-15",37,264,-6,45.95,-0.08,-0.5,-0.46,4.9
+"Southeast Asia","3 surface +15-35",27,273,-1.5,48.15,1.27,-0.61,-0.77,10.9
+"Southeast Asia","4 surface +35",12,292,28.5,58.33,5.72,-0.57,-0.38,13.66
+"Southeast Asia","5 PM +15, no plume/fire",31,269.5,5.5,54.84,8.06,-0.22,-0.46,6.26

@@ -151,5 +151,23 @@ cg <- blank_small(rd("census_canada/by_group.csv"))
 wr(cg[cg$homes >= 10, intersect(c("by", "level", "homes", "cold_co2_night", "n_cold_co2_night", "aer", "n_aer",
                                   "finf_cold", "n_finf_cold", "finf_warm", "n_finf_warm"), names(cg))], "canada_groups.csv")
 
+# ---- same-period PurpleAir comparison, heatwaves, VOC index (scripts 29-31) ----------------------
+ex <- function(f) file.exists(file.path(rdir, f))
+if (ex("purpleair_same_period/metrics.csv")) {
+  pm <- rd("purpleair_same_period/metrics.csv")
+  pm <- pm[pm$sample == "Lower 48, Jan 2022-Aug 2025" & pm$homes >= MIN_N & pm$value != "", c("network", "pairing", "pm", "metric", "value", "homes")]
+  wr(pm, "pa_same_period.csv")
+  pc <- rd("purpleair_same_period/by_class.csv"); wr(pc[pc$sensors >= MIN_N, ], "pa_same_period_class.csv")
+}
+if (ex("overheating/by_region.csv")) {
+  ob <- rd("overheating/by_region.csv"); wr(ob[ob$homes >= 10, ], "overheat_region.csv")
+  wr(rd("overheating/models.csv"), "overheat_models.csv")
+  wr(rd("overheating/by_outdoor_bin.csv"), "overheat_bins.csv")      # bins already need >= 5 homes
+}
+if (ex("voc_smoke/by_class.csv")) {
+  vc <- rd("voc_smoke/by_class.csv"); wr(vc[vc$homes >= 10, ], "voc_class.csv")
+  wr(rd("voc_smoke/episode.csv"), "voc_episode.csv")                 # days already need >= 10 homes
+}
+
 writeLines(c(paste("exported", format(Sys.time(), "%Y-%m-%d")), paste("min_group_size", MIN_N)), file.path(odir, "export_info.txt"))
 cat("Done.\n")

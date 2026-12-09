@@ -1,2 +1,2 @@
-exported 2026-12-03
+exported 2026-12-09
 min_group_size 5

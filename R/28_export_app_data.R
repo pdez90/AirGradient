@@ -168,6 +168,12 @@ if (ex("voc_smoke/by_class.csv")) {
   vc <- rd("voc_smoke/by_class.csv"); wr(vc[vc$homes >= 10, ], "voc_class.csv")
   wr(rd("voc_smoke/episode.csv"), "voc_episode.csv")                 # days already need >= 10 homes
 }
+# ---- smoke and heatwaves together (script 32) ------------------------------------------------------
+if (ex("smoke_heat/by_daytype.csv")) {
+  sd <- rd("smoke_heat/by_daytype.csv"); wr(sd[sd$homes >= 10, ], "smokeheat_daytype.csv")
+  sc <- rd("smoke_heat/contrasts.csv"); wr(sc[sc$homes >= 10, ], "smokeheat_contrasts.csv")
+  sm2 <- rd("smoke_heat/models.csv"); wr(sm2[sm2$homes >= 20, ], "smokeheat_models.csv")   # models already need >= 20 homes
+}
 
 writeLines(c(paste("exported", format(Sys.time(), "%Y-%m-%d")), paste("min_group_size", MIN_N)), file.path(odir, "export_info.txt"))
 cat("Done.\n")

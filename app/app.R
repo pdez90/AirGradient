@@ -111,6 +111,16 @@ PSn <- function(net, pairing, metric, pm = "EPA-corrected") psp$homes[psp$networ
 voce <- D$voc_episode; VE <- function(r, day, col = "voc_max_rise") voce[[col]][voce$rgroup == r & voce$day == day]
 vcl <- D$voc_class; vsurf <- vcl[vcl$rgroup %in% c("North America", "Europe") & grepl("^[234] surface", vcl$k), ]
 
+shd <- D$smokeheat_daytype; shc <- D$smokeheat_contrasts; shm <- D$smokeheat_models
+SC <- function(r, vs, v, col) shc[[col]][shc$region == r & shc$contrast == paste("smoke + heat minus", vs) & shc$outcome == v]
+SM <- function(r, model, term, col = "estimate", ac = "all homes", hd = "heatwave") shm[[col]][shm$region == r & shm$model == model &
+  shm$term == term & shm$ac == ac & startsWith(shm$heat_definition, hd)]
+SD <- function(r, type, col) shd[[col]][shd$region == r & shd$type == type]
+pv <- function(p) if (p < 0.001) "p < 0.001" else paste0("p = ", formatC(signif(p, 2), format = "fg"))
+ci <- function(r, model, term, ...) { e <- SM(r, model, term, ...); se <- SM(r, model, term, "se", ...)
+  paste0(fmt(e - 1.96 * se), " to ", fmt(e + 1.96 * se)) }
+sgn <- function(x, d = 2) paste0(ifelse(x >= 0, "+", "−"), fmt(abs(x), d))
+
 # ---- UI -----------------------------------------------------------------------------------------
 ui <- page_navbar(
   title = "AirGradient indoor air study",
@@ -133,7 +143,7 @@ ui <- page_navbar(
       p("AirGradient makes open-source air monitors that measure fine particles (PM2.5), carbon dioxide (CO2), temperature,",
         "humidity and NOx and VOC indices, and many owners share their data publicly. This site summarises a study of the whole",
         "public network from 2019 to October 2026. It asks two questions. How accurate are the monitors compared with",
-        "government reference monitors? And what do the indoor monitors tell us about homes during wildfire smoke and in winter?"),
+        "government reference monitors? And what do the indoor monitors tell us about homes during wildfire smoke, heatwaves and the two together?"),
       p("The monitors measure PM2.5 well once they are corrected. With the U.S. EPA correction for PurpleAir sensors, applied",
         "with the sensor’s own humidity reading as AirGradient does, PM2.5 agreed well with reference monitors in the United",
         "States, Canada and Europe. In Thailand the corrected values read about ", th_bias, " µg/m³ too low at all concentrations, so",
@@ -150,6 +160,10 @@ ui <- page_navbar(
         "North American homes even though air was exchanged at similar rates, and on summer nights they let in far more outdoor",
         "particulate matter pollution. During heatwaves, European homes also got much hotter indoors than air-conditioned",
         "North American homes."),
+      p("When smoke and a heatwave came together, the two regions did opposite things. North American homes closed up:",
+        "less of the outdoor smoke got in than on smoke-only days and indoor temperatures stayed level, which suggests closed",
+        "windows and air conditioning. European homes opened up: more of the smoke got in and they were at their hottest,",
+        "so households there seem to choose between smoke and heat."),
       note("The people who own these monitors chose to buy them and are mostly urban and higher-income. The results describe",
            "their homes, not the general population.")),
     card(card_header("How to use this site"),
@@ -163,6 +177,7 @@ ui <- page_navbar(
         tags$li(tags$b("NOx & VOC indices: "), "whether the gas sensor’s NOx index can detect nitrogen dioxide pollution, and whether its VOC index responds to smoke."),
         tags$li(tags$b("Wildfire smoke: "), "how much smoke gets into homes, and how homes in different regions respond."),
         tags$li(tags$b("Heating season & heatwaves: "), "how well homes are ventilated in winter, how much outdoor air gets in across the seasons, and how hot homes get in heatwaves."),
+        tags$li(tags$b("Smoke + heat: "), "what happens indoors when wildfire smoke and a heatwave arrive together."),
         tags$li(tags$b("Comparisons: "), "how these homes compare with PurpleAir homes from the same years, with other published studies and with their neighbourhoods."))),
     card(card_header("Privacy"),
       p("Only aggregated results are shown. The site contains no raw measurements and no monitor locations, IDs or names.",
@@ -584,6 +599,64 @@ ui <- page_navbar(
       note("Temperatures in °C. Regions with at least 10 homes."))
   ),
 
+  # ---------------------------------------------------------------------------- Smoke + heat
+  nav_panel("Smoke + heat",
+    question("What happens indoors when wildfire smoke and a heatwave arrive together? Closing windows keeps smoke out",
+             "but traps heat, and opening them cools the home but lets smoke in. Which do households do?"),
+    takeaways(
+      htx("Days with both surface smoke and a heatwave are not rare: ", fmt(SD("North America", "smoke + heat", "days"), 0),
+          " home-days in North America and ", fmt(SD("Europe", "smoke + heat", "days"), 0), " in Europe."),
+      htx("<b>North American homes close up.</b> On smoke + heat days the indoor/outdoor PM2.5 ratio was lower than on",
+          " smoke-only days (", fmt(SC("North America", "smoke only", "io", "median_a")), " compared with ",
+          fmt(SC("North America", "smoke only", "io", "median_b")), ", lower in ", pct(100 - SC("North America", "smoke only", "io", "pct_homes_up")),
+          " of ", SC("North America", "smoke only", "io", "homes"), " homes), and indoor temperature was no higher than on",
+          " heatwave days without smoke. The likely reason is closed windows and air conditioning."),
+      htx("<b>European homes open up.</b> On smoke + heat days the ratio was higher than on smoke-only days (",
+          fmt(SC("Europe", "smoke only", "io", "median_a")), " compared with ", fmt(SC("Europe", "smoke only", "io", "median_b")),
+          ", higher in ", pct(SC("Europe", "smoke only", "io", "pct_homes_up")), " of ", SC("Europe", "smoke only", "io", "homes"),
+          " homes), and homes were at their hottest, a median ", fmt(SD("Europe", "smoke + heat", "in_mean"), 1), " °C indoors."),
+      htx("In the model that gives each home its own baseline, the share of outdoor PM2.5 that got inside rose by ",
+          sgn(SM("Europe", "indoor PM2.5", "out_pm_x_heat")), " on heatwave days in Europe (95% CI ",
+          ci("Europe", "indoor PM2.5", "out_pm_x_heat"), ") and did not change in North America (",
+          sgn(SM("North America", "indoor PM2.5", "out_pm_x_heat")), ")."),
+      "Where air conditioning is uncommon, the usual advice to close windows during smoke leaves people hot, so advice on smoke and heat needs to be given together."),
+    how(
+      step("Four kinds of summer day",
+        p("Each warm-season day (May–September, or November–March south of the equator) in each home was put into one of four groups:"),
+        tags$ul(tags$li(tags$b("Neither: "), "no smoke plume or fire nearby, and not a heatwave day."),
+                tags$li(tags$b("Heat only: "), "a heatwave day (2 or more days in a row above the home’s own 95th percentile of summer outdoor temperature), with no smoke."),
+                tags$li(tags$b("Smoke only: "), "surface smoke (a plume or fire, and outdoor PM2.5 at least 5 µg/m³ above the home’s usual level), not a heatwave day."),
+                tags$li(tags$b("Smoke + heat: "), "both.")),
+        p("Days with a plume but no rise at ground level, or with no outdoor monitor nearby, were left out. For each home we",
+          "averaged each measure on each kind of day, then took the median across homes.")),
+      step("Comparing days within the same home",
+        p("To ask whether heat changes how much smoke gets in, we compared each home’s smoke + heat days with its own",
+          "smoke-only days. To ask whether smoke changes how hot homes get, we compared smoke + heat days with heat-only days.",
+          "Only homes with both kinds of day count, and the test is a Wilcoxon signed-rank test of the differences.")),
+      step("The models, with equations",
+        p("We also fitted models in which each home has its own intercept (so homes are only compared with themselves),",
+          "with standard errors that allow for repeated days from the same home:"),
+        eq("indoor PM2.5 = home + b<sub>1</sub> × outdoor PM2.5 + b<sub>2</sub> × (outdoor PM2.5 − 10) × heat + b<sub>3</sub> × heat"),
+        p("b", tags$sub("1"), " is the share of outdoor PM2.5 that gets in on ordinary days, and b", tags$sub("2"), " is how much that",
+          "share changes on heatwave days. A positive b", tags$sub("2"), " means more of the outdoor smoke gets in when it is hot."),
+        eq("indoor temperature = home + c<sub>1</sub> × outdoor temperature + c<sub>2</sub> × (outdoor temperature − 25) × smoke + c<sub>3</sub> × smoke"),
+        p("c", tags$sub("1"), " is how many degrees the home warms for each degree outdoors, and a negative c", tags$sub("2"),
+          " means the home follows the outdoor temperature less closely on smoke days, which is what closing up and",
+          "running air conditioning would do. c", tags$sub("3"), " is how much warmer the home is on a smoke day at 25 °C outdoors.")),
+      step("Checks",
+        p("We repeated everything with single hot days (above the home’s 90th percentile) instead of heatwaves, and",
+          "separately for homes that stay below 30 °C indoors in hot weather (likely air-conditioned in North America)",
+          "and homes that do not. We cannot see windows or air conditioners, so behaviour is inferred from these signals."))),
+    card_plot("The four kinds of summer day, North America and Europe", "p_sh", height = "520px",
+      reads("panels show the median home. In North America the indoor/outdoor ratio is lowest on smoke + heat days and",
+            "indoor temperature barely moves; in Europe the ratio and the indoor temperature are both highest on smoke + heat days.")),
+    card_table("Comparing days within the same home", "t_shc",
+      note("Medians across homes that had both kinds of day. “Higher on smoke + heat days” is the share of homes where",
+           "the smoke + heat value was higher.")),
+    card_table("Models with a separate baseline for each home", "t_shm",
+      note("Interactions are centred at 10 µg/m³ and 25 °C. Standard errors are clustered by home."))
+  ),
+
   # ---------------------------------------------------------------------------- Comparisons
   nav_panel("Comparisons",
     question("Are the AirGradient homes like the homes in other published studies, and does a home’s neighbourhood",
@@ -922,6 +995,35 @@ server <- function(input, output, session) {
     names(x) <- c("Heatwave definition", "Region", "Homes", "Heatwave days (median)", "Outdoor, heatwave days", "Outdoor rise",
                   "Indoor rise", "Indoor / outdoor rise", "Indoor night, heatwave days", "Hours ≥ 26 °C a day",
                   "% homes > 26 °C at night", "% homes ≥ 30 °C max"); dt(x, 2)
+  })
+  output$p_sh <- renderPlot({
+    x <- shd[shd$region %in% c("North America", "Europe"), ]
+    ms <- c(out_ref = "Outdoor PM2.5 (µg/m³)", in_pm = "Indoor PM2.5 (µg/m³)", io = "Indoor/outdoor PM2.5 ratio",
+            in_mean = "Indoor daily mean (°C)", h26 = "Hours indoors at 26 °C or more", co2_anom = "Indoor CO2 above usual (ppm)")
+    l <- do.call(rbind, lapply(names(ms), function(k) data.frame(rg = x$region, type = x$type, m = ms[[k]], v = x[[k]])))
+    l$type <- factor(l$type, levels = c("neither", "heat only", "smoke only", "smoke + heat"))
+    l$m <- factor(l$m, levels = ms); l$rg <- factor(l$rg, levels = c("North America", "Europe"))
+    ggplot(l, aes(type, v, color = rg, group = rg)) + geom_line(linewidth = 0.8, alpha = 0.5) + geom_point(size = 3.2) +
+      facet_wrap(~m, scales = "free_y", ncol = 3) + scale_color_manual(values = c(`North America` = pal[["blue"]], Europe = pal[["orange"]])) +
+      labs(x = NULL, y = NULL) + theme_ag(13)
+  })
+  output$t_shc <- renderDT({
+    lb <- c(io = "Indoor/outdoor PM2.5 ratio", in_pm = "Indoor PM2.5 (µg/m³)", out_ref = "Outdoor PM2.5 (µg/m³)", co2_anom = "CO2 above usual (ppm)",
+            in_mean = "Indoor daily mean (°C)", in_night = "Indoor night (°C)", out_temp = "Outdoor daily mean (°C)", h26 = "Hours ≥ 26 °C")
+    x <- shc[shc$region %in% c("North America", "Europe"), ]
+    x <- data.frame(Region = x$region, Comparison = sub("smoke \\+ heat minus ", "smoke + heat vs ", x$contrast), Measure = lb[x$outcome],
+                    Homes = x$homes, `Smoke + heat days` = x$median_a, `Comparison days` = x$median_b, `Median difference` = x$median_diff,
+                    `Higher on smoke + heat days (%)` = x$pct_homes_up, p = x$p_wilcoxon, check.names = FALSE)
+    dt(x, 2)
+  })
+  output$t_shm <- renderDT({
+    tl <- c(out_ref = "Outdoor PM2.5", out_pm_x_heat = "× heat day", heat = "Heat day", out_temp = "Outdoor temperature",
+            out_t_x_smoke = "× smoke day", smoke_day = "Smoke day", heat_x_smoke = "Heat × smoke")
+    x <- shm[shm$region %in% c("North America", "Europe"), ]
+    x <- data.frame(`Heat definition` = ifelse(startsWith(x$heat_definition, "heatwave"), "Heatwave", "Hot day (90th pct)"),
+                    Region = x$region, Homes = x$ac, Outcome = x$model, Term = tl[x$term], Estimate = x$estimate, SE = x$se, p = x$p,
+                    `Homes (n)` = x$homes, check.names = FALSE)
+    dt(x, 3)
   })
   output$p_voc <- renderPlot({
     x <- voce[voce$rgroup %in% c("North America", "Europe"), ]

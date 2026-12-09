@@ -1,0 +1,217 @@
+"model","heat_definition","region","ac","term","estimate","se","p","homes","days"
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","all homes","out_ref",0.201,0.0151,3.2e-40,1136,126963
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","all homes","out_pm_x_heat",-0.0369,0.0211,0.081,1136,126963
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","all homes","heat",0.8298,0.1491,2.6e-08,1136,126963
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","all homes","out_temp",0.2562,0.0068,2.7e-308,1137,127274
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","all homes","out_t_x_smoke",-0.0422,0.0082,2.9e-07,1137,127274
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","all homes","smoke_day",-0.0393,0.0354,0.27,1137,127274
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","all homes","out_temp",0.232,0.0066,1.4e-269,1136,126927
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","all homes","out_t_x_smoke",-0.0449,0.0083,5.4e-08,1136,126927
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","all homes","smoke_day",0.0188,0.0372,0.61,1136,126927
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","all homes","heat",23.9745,4.9133,1.1e-06,1135,126265
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","all homes","smoke_day",38.6985,3.7332,3.5e-25,1135,126265
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","all homes","heat_x_smoke",-7.7057,6.6071,0.24,1135,126265
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","all homes","out_ref",0.174,0.0153,7.6e-30,778,78720
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","all homes","out_pm_x_heat",-0.0251,0.0211,0.23,778,78720
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","all homes","heat",0.0995,0.1625,0.54,778,78720
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","all homes","out_temp",0.203,0.0074,2.2e-164,778,78880
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","all homes","out_t_x_smoke",-0.0679,0.0086,2.5e-15,778,78880
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","all homes","smoke_day",0.0347,0.0372,0.35,778,78880
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","all homes","out_temp",0.1837,0.0073,1.1e-138,778,78718
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","all homes","out_t_x_smoke",-0.0697,0.0087,1.6e-15,778,78718
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","all homes","smoke_day",0.0969,0.0393,0.014,778,78718
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","all homes","heat",29.6049,5.5439,9.3e-08,777,78148
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","all homes","smoke_day",43.7318,4.2654,1.1e-24,777,78148
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","all homes","heat_x_smoke",-9.6887,8.6185,0.26,777,78148
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","all homes","out_ref",0.3887,0.057,8.9e-12,276,35284
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","all homes","out_pm_x_heat",0.1453,0.0608,0.017,276,35284
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","all homes","heat",0.9057,0.3498,0.0096,276,35284
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","all homes","out_temp",0.3507,0.011,6.9e-223,277,35435
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","all homes","out_t_x_smoke",0.0289,0.0139,0.037,277,35435
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","all homes","smoke_day",0.2902,0.0665,1.3e-05,277,35435
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","all homes","out_temp",0.3198,0.0107,2e-197,276,35288
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","all homes","out_t_x_smoke",0.0315,0.0142,0.027,276,35288
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","all homes","smoke_day",0.292,0.0709,3.8e-05,276,35288
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","all homes","heat",24.3806,9.6665,0.012,277,35231
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","all homes","smoke_day",14.6058,6.322,0.021,277,35231
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","all homes","heat_x_smoke",2.7311,10.4312,0.79,277,35231
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","out_ref",0.1654,0.0141,6e-32,574,74593
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","out_pm_x_heat",-0.0432,0.0229,0.059,574,74593
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","heat",0.5951,0.1784,0.00085,574,74593
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","out_temp",0.2049,0.0077,6e-155,575,74772
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","out_t_x_smoke",-0.0655,0.0079,1.3e-16,575,74772
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","smoke_day",-0.0474,0.0386,0.22,575,74772
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","out_temp",0.1876,0.0076,2.5e-134,574,74527
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","out_t_x_smoke",-0.0654,0.0085,1.5e-14,574,74527
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","smoke_day",-0.0057,0.0407,0.89,574,74527
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","heat",35.7479,7.0891,4.6e-07,575,74106
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","smoke_day",42.5707,4.3483,1.2e-22,575,74106
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","stays cool (AC likely)","heat_x_smoke",-16.1253,8.7296,0.065,575,74106
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","out_ref",0.1586,0.0144,2.8e-28,425,53822
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","out_pm_x_heat",-0.0385,0.0232,0.097,425,53822
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","heat",-0.1327,0.2196,0.55,425,53822
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","out_temp",0.1657,0.0081,3.4e-93,425,53850
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","out_t_x_smoke",-0.0673,0.0087,1.1e-14,425,53850
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","smoke_day",0.0684,0.0393,0.082,425,53850
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","out_temp",0.1506,0.0081,1.8e-76,425,53745
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","out_t_x_smoke",-0.0685,0.0096,8.4e-13,425,53745
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","smoke_day",0.1095,0.0414,0.0082,425,53745
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","heat",31.9395,7.0988,6.8e-06,425,53266
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","smoke_day",45.3962,4.8283,5.3e-21,425,53266
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","stays cool (AC likely)","heat_x_smoke",-17.5573,9.9467,0.078,425,53266
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","out_ref",0.3219,0.0821,8.8e-05,128,17402
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","out_pm_x_heat",0.2038,0.0864,0.018,128,17402
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","heat",1.187,0.4626,0.01,128,17402
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","out_temp",0.2966,0.0142,7.2e-97,129,17553
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","out_t_x_smoke",-0.0102,0.0136,0.45,129,17553
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","smoke_day",0.1068,0.0691,0.12,129,17553
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","out_temp",0.274,0.0138,8.4e-88,128,17427
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","out_t_x_smoke",-0.009,0.0149,0.55,128,17427
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","smoke_day",0.1083,0.0752,0.15,128,17427
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","heat",45.2486,15.3554,0.0032,129,17472
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","smoke_day",20.9341,7.8475,0.0076,129,17472
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","stays cool (AC likely)","heat_x_smoke",6.2766,15.3907,0.68,129,17472
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","out_ref",0.4072,0.0358,5.4e-30,221,31364
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","out_pm_x_heat",-0.1584,0.0571,0.0055,221,31364
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","heat",1.236,0.3812,0.0012,221,31364
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","out_temp",0.4112,0.0138,2.8e-194,221,31468
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","out_t_x_smoke",-0.0081,0.0179,0.65,221,31468
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","smoke_day",0.1903,0.0794,0.017,221,31468
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","out_temp",0.3712,0.0139,6.8e-157,221,31395
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","out_t_x_smoke",-0.0112,0.0188,0.55,221,31395
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","smoke_day",0.2375,0.0837,0.0045,221,31395
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","heat",7.8747,10.4399,0.45,220,31152
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","smoke_day",25.9316,8.1337,0.0014,220,31152
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","All","hot indoors (AC unlikely)","heat_x_smoke",-3.8226,13.9466,0.78,220,31152
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","out_ref",0.3155,0.05,2.8e-10,75,10232
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","out_pm_x_heat",-0.0908,0.0765,0.24,75,10232
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","heat",0.7157,0.335,0.033,75,10232
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","out_temp",0.3714,0.023,1.8e-58,75,10336
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","out_t_x_smoke",-0.0691,0.028,0.014,75,10336
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","smoke_day",0.1348,0.1183,0.25,75,10336
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","out_temp",0.3381,0.0219,1e-53,75,10302
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","out_t_x_smoke",-0.0583,0.0275,0.034,75,10302
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","smoke_day",0.2354,0.1241,0.058,75,10302
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","heat",18.2937,20.7279,0.38,75,10199
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","smoke_day",36.822,9.8893,2e-04,75,10199
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","North America","hot indoors (AC unlikely)","heat_x_smoke",25.5133,34.4077,0.46,75,10199
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","out_ref",0.5136,0.0488,6.7e-26,90,12418
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","out_pm_x_heat",0.0721,0.0901,0.42,90,12418
+"indoor PM2.5","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","heat",0.4625,0.5369,0.39,90,12418
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","out_temp",0.4494,0.017,1.4e-154,90,12418
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","out_t_x_smoke",0.0425,0.024,0.077,90,12418
+"indoor daily mean temperature","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","smoke_day",0.3972,0.1236,0.0013,90,12418
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","out_temp",0.4082,0.0174,8.5e-122,90,12402
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","out_t_x_smoke",0.0499,0.024,0.038,90,12402
+"indoor night temperature","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","smoke_day",0.3973,0.1308,0.0024,90,12402
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","heat",11.3223,16.2208,0.49,90,12311
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","smoke_day",1.8692,11.7139,0.87,90,12311
+"CO2 anomaly","heatwave (local 95th pct, 2+ days)","Europe","hot indoors (AC unlikely)","heat_x_smoke",-5.35,18.1325,0.77,90,12311
+"indoor PM2.5","hot day (local 90th pct)","All","all homes","out_ref",0.2004,0.0169,2.6e-32,1136,126963
+"indoor PM2.5","hot day (local 90th pct)","All","all homes","out_pm_x_heat",-0.0095,0.0187,0.61,1136,126963
+"indoor PM2.5","hot day (local 90th pct)","All","all homes","heat",0.7309,0.1638,8.1e-06,1136,126963
+"indoor daily mean temperature","hot day (local 90th pct)","All","all homes","out_temp",0.2562,0.0068,2.7e-308,1137,127274
+"indoor daily mean temperature","hot day (local 90th pct)","All","all homes","out_t_x_smoke",-0.0422,0.0082,2.9e-07,1137,127274
+"indoor daily mean temperature","hot day (local 90th pct)","All","all homes","smoke_day",-0.0393,0.0354,0.27,1137,127274
+"indoor night temperature","hot day (local 90th pct)","All","all homes","out_temp",0.232,0.0066,1.4e-269,1136,126927
+"indoor night temperature","hot day (local 90th pct)","All","all homes","out_t_x_smoke",-0.0449,0.0083,5.4e-08,1136,126927
+"indoor night temperature","hot day (local 90th pct)","All","all homes","smoke_day",0.0188,0.0372,0.61,1136,126927
+"CO2 anomaly","hot day (local 90th pct)","All","all homes","heat",12.0118,3.8862,0.002,1135,126265
+"CO2 anomaly","hot day (local 90th pct)","All","all homes","smoke_day",33.4127,3.5924,1.4e-20,1135,126265
+"CO2 anomaly","hot day (local 90th pct)","All","all homes","heat_x_smoke",19.6953,4.7868,3.9e-05,1135,126265
+"indoor PM2.5","hot day (local 90th pct)","North America","all homes","out_ref",0.1689,0.0171,5.5e-23,778,78720
+"indoor PM2.5","hot day (local 90th pct)","North America","all homes","out_pm_x_heat",0.0083,0.0194,0.67,778,78720
+"indoor PM2.5","hot day (local 90th pct)","North America","all homes","heat",-0.0027,0.1784,0.99,778,78720
+"indoor daily mean temperature","hot day (local 90th pct)","North America","all homes","out_temp",0.203,0.0074,2.2e-164,778,78880
+"indoor daily mean temperature","hot day (local 90th pct)","North America","all homes","out_t_x_smoke",-0.0679,0.0086,2.5e-15,778,78880
+"indoor daily mean temperature","hot day (local 90th pct)","North America","all homes","smoke_day",0.0347,0.0372,0.35,778,78880
+"indoor night temperature","hot day (local 90th pct)","North America","all homes","out_temp",0.1837,0.0073,1.1e-138,778,78718
+"indoor night temperature","hot day (local 90th pct)","North America","all homes","out_t_x_smoke",-0.0697,0.0087,1.6e-15,778,78718
+"indoor night temperature","hot day (local 90th pct)","North America","all homes","smoke_day",0.0969,0.0393,0.014,778,78718
+"CO2 anomaly","hot day (local 90th pct)","North America","all homes","heat",12.1912,4.3324,0.0049,777,78148
+"CO2 anomaly","hot day (local 90th pct)","North America","all homes","smoke_day",38.3458,4.0586,3.5e-21,777,78148
+"CO2 anomaly","hot day (local 90th pct)","North America","all homes","heat_x_smoke",23.1529,5.7871,6.3e-05,777,78148
+"indoor PM2.5","hot day (local 90th pct)","Europe","all homes","out_ref",0.3868,0.0578,2.2e-11,276,35284
+"indoor PM2.5","hot day (local 90th pct)","Europe","all homes","out_pm_x_heat",0.0924,0.0461,0.045,276,35284
+"indoor PM2.5","hot day (local 90th pct)","Europe","all homes","heat",0.9924,0.3662,0.0067,276,35284
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","all homes","out_temp",0.3507,0.011,6.9e-223,277,35435
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","all homes","out_t_x_smoke",0.0289,0.0139,0.037,277,35435
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","all homes","smoke_day",0.2902,0.0665,1.3e-05,277,35435
+"indoor night temperature","hot day (local 90th pct)","Europe","all homes","out_temp",0.3198,0.0107,2e-197,276,35288
+"indoor night temperature","hot day (local 90th pct)","Europe","all homes","out_t_x_smoke",0.0315,0.0142,0.027,276,35288
+"indoor night temperature","hot day (local 90th pct)","Europe","all homes","smoke_day",0.292,0.0709,3.8e-05,276,35288
+"CO2 anomaly","hot day (local 90th pct)","Europe","all homes","heat",20.4186,8.3457,0.014,277,35231
+"CO2 anomaly","hot day (local 90th pct)","Europe","all homes","smoke_day",8.9692,6.6475,0.18,277,35231
+"CO2 anomaly","hot day (local 90th pct)","Europe","all homes","heat_x_smoke",17.9576,8.7925,0.041,277,35231
+"indoor PM2.5","hot day (local 90th pct)","All","stays cool (AC likely)","out_ref",0.1659,0.0169,9.1e-23,574,74593
+"indoor PM2.5","hot day (local 90th pct)","All","stays cool (AC likely)","out_pm_x_heat",-0.0141,0.0207,0.49,574,74593
+"indoor PM2.5","hot day (local 90th pct)","All","stays cool (AC likely)","heat",0.4756,0.1924,0.013,574,74593
+"indoor daily mean temperature","hot day (local 90th pct)","All","stays cool (AC likely)","out_temp",0.2049,0.0077,6e-155,575,74772
+"indoor daily mean temperature","hot day (local 90th pct)","All","stays cool (AC likely)","out_t_x_smoke",-0.0655,0.0079,1.3e-16,575,74772
+"indoor daily mean temperature","hot day (local 90th pct)","All","stays cool (AC likely)","smoke_day",-0.0474,0.0386,0.22,575,74772
+"indoor night temperature","hot day (local 90th pct)","All","stays cool (AC likely)","out_temp",0.1876,0.0076,2.5e-134,574,74527
+"indoor night temperature","hot day (local 90th pct)","All","stays cool (AC likely)","out_t_x_smoke",-0.0654,0.0085,1.5e-14,574,74527
+"indoor night temperature","hot day (local 90th pct)","All","stays cool (AC likely)","smoke_day",-0.0057,0.0407,0.89,574,74527
+"CO2 anomaly","hot day (local 90th pct)","All","stays cool (AC likely)","heat",17.0028,5.2477,0.0012,575,74106
+"CO2 anomaly","hot day (local 90th pct)","All","stays cool (AC likely)","smoke_day",37.1677,4.1246,2e-19,575,74106
+"CO2 anomaly","hot day (local 90th pct)","All","stays cool (AC likely)","heat_x_smoke",20.7407,5.9225,0.00046,575,74106
+"indoor PM2.5","hot day (local 90th pct)","North America","stays cool (AC likely)","out_ref",0.1575,0.0174,1.4e-19,425,53822
+"indoor PM2.5","hot day (local 90th pct)","North America","stays cool (AC likely)","out_pm_x_heat",-0.0077,0.0212,0.72,425,53822
+"indoor PM2.5","hot day (local 90th pct)","North America","stays cool (AC likely)","heat",-0.2826,0.2371,0.23,425,53822
+"indoor daily mean temperature","hot day (local 90th pct)","North America","stays cool (AC likely)","out_temp",0.1657,0.0081,3.4e-93,425,53850
+"indoor daily mean temperature","hot day (local 90th pct)","North America","stays cool (AC likely)","out_t_x_smoke",-0.0673,0.0087,1.1e-14,425,53850
+"indoor daily mean temperature","hot day (local 90th pct)","North America","stays cool (AC likely)","smoke_day",0.0684,0.0393,0.082,425,53850
+"indoor night temperature","hot day (local 90th pct)","North America","stays cool (AC likely)","out_temp",0.1506,0.0081,1.8e-76,425,53745
+"indoor night temperature","hot day (local 90th pct)","North America","stays cool (AC likely)","out_t_x_smoke",-0.0685,0.0096,8.4e-13,425,53745
+"indoor night temperature","hot day (local 90th pct)","North America","stays cool (AC likely)","smoke_day",0.1095,0.0414,0.0082,425,53745
+"CO2 anomaly","hot day (local 90th pct)","North America","stays cool (AC likely)","heat",6.7344,5.2467,0.2,425,53266
+"CO2 anomaly","hot day (local 90th pct)","North America","stays cool (AC likely)","smoke_day",39.8407,4.5501,2e-18,425,53266
+"CO2 anomaly","hot day (local 90th pct)","North America","stays cool (AC likely)","heat_x_smoke",24.7044,6.5628,0.00017,425,53266
+"indoor PM2.5","hot day (local 90th pct)","Europe","stays cool (AC likely)","out_ref",0.3185,0.0833,0.00013,128,17402
+"indoor PM2.5","hot day (local 90th pct)","Europe","stays cool (AC likely)","out_pm_x_heat",0.1364,0.0686,0.047,128,17402
+"indoor PM2.5","hot day (local 90th pct)","Europe","stays cool (AC likely)","heat",1.3128,0.483,0.0066,128,17402
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","stays cool (AC likely)","out_temp",0.2966,0.0142,7.2e-97,129,17553
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","stays cool (AC likely)","out_t_x_smoke",-0.0102,0.0136,0.45,129,17553
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","stays cool (AC likely)","smoke_day",0.1068,0.0691,0.12,129,17553
+"indoor night temperature","hot day (local 90th pct)","Europe","stays cool (AC likely)","out_temp",0.274,0.0138,8.4e-88,128,17427
+"indoor night temperature","hot day (local 90th pct)","Europe","stays cool (AC likely)","out_t_x_smoke",-0.009,0.0149,0.55,128,17427
+"indoor night temperature","hot day (local 90th pct)","Europe","stays cool (AC likely)","smoke_day",0.1083,0.0752,0.15,128,17427
+"CO2 anomaly","hot day (local 90th pct)","Europe","stays cool (AC likely)","heat",44.4131,13.2999,0.00084,129,17472
+"CO2 anomaly","hot day (local 90th pct)","Europe","stays cool (AC likely)","smoke_day",18.5308,8.7739,0.035,129,17472
+"CO2 anomaly","hot day (local 90th pct)","Europe","stays cool (AC likely)","heat_x_smoke",10.6701,13.0403,0.41,129,17472
+"indoor PM2.5","hot day (local 90th pct)","All","hot indoors (AC unlikely)","out_ref",0.4296,0.037,3.7e-31,221,31364
+"indoor PM2.5","hot day (local 90th pct)","All","hot indoors (AC unlikely)","out_pm_x_heat",-0.1173,0.0463,0.011,221,31364
+"indoor PM2.5","hot day (local 90th pct)","All","hot indoors (AC unlikely)","heat",0.8611,0.4139,0.037,221,31364
+"indoor daily mean temperature","hot day (local 90th pct)","All","hot indoors (AC unlikely)","out_temp",0.4112,0.0138,2.8e-194,221,31468
+"indoor daily mean temperature","hot day (local 90th pct)","All","hot indoors (AC unlikely)","out_t_x_smoke",-0.0081,0.0179,0.65,221,31468
+"indoor daily mean temperature","hot day (local 90th pct)","All","hot indoors (AC unlikely)","smoke_day",0.1903,0.0794,0.017,221,31468
+"indoor night temperature","hot day (local 90th pct)","All","hot indoors (AC unlikely)","out_temp",0.3712,0.0139,6.8e-157,221,31395
+"indoor night temperature","hot day (local 90th pct)","All","hot indoors (AC unlikely)","out_t_x_smoke",-0.0112,0.0188,0.55,221,31395
+"indoor night temperature","hot day (local 90th pct)","All","hot indoors (AC unlikely)","smoke_day",0.2375,0.0837,0.0045,221,31395
+"CO2 anomaly","hot day (local 90th pct)","All","hot indoors (AC unlikely)","heat",-2.7385,8.1449,0.74,220,31152
+"CO2 anomaly","hot day (local 90th pct)","All","hot indoors (AC unlikely)","smoke_day",18.7687,8.0189,0.019,220,31152
+"CO2 anomaly","hot day (local 90th pct)","All","hot indoors (AC unlikely)","heat_x_smoke",24.7663,10.2782,0.016,220,31152
+"indoor PM2.5","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","out_ref",0.3311,0.0596,2.8e-08,75,10232
+"indoor PM2.5","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","out_pm_x_heat",-0.0579,0.0706,0.41,75,10232
+"indoor PM2.5","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","heat",0.5335,0.3886,0.17,75,10232
+"indoor daily mean temperature","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","out_temp",0.3714,0.023,1.8e-58,75,10336
+"indoor daily mean temperature","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","out_t_x_smoke",-0.0691,0.028,0.014,75,10336
+"indoor daily mean temperature","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","smoke_day",0.1348,0.1183,0.25,75,10336
+"indoor night temperature","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","out_temp",0.3381,0.0219,1e-53,75,10302
+"indoor night temperature","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","out_t_x_smoke",-0.0583,0.0275,0.034,75,10302
+"indoor night temperature","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","smoke_day",0.2354,0.1241,0.058,75,10302
+"CO2 anomaly","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","heat",10.6997,14.6217,0.46,75,10199
+"CO2 anomaly","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","smoke_day",28.4564,9.4527,0.0026,75,10199
+"CO2 anomaly","hot day (local 90th pct)","North America","hot indoors (AC unlikely)","heat_x_smoke",47.7193,19.6717,0.015,75,10199
+"indoor PM2.5","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","out_ref",0.5093,0.0485,7.8e-26,90,12418
+"indoor PM2.5","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","out_pm_x_heat",0.0796,0.0702,0.26,90,12418
+"indoor PM2.5","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","heat",0.4708,0.5406,0.38,90,12418
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","out_temp",0.4494,0.017,1.4e-154,90,12418
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","out_t_x_smoke",0.0425,0.024,0.077,90,12418
+"indoor daily mean temperature","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","smoke_day",0.3972,0.1236,0.0013,90,12418
+"indoor night temperature","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","out_temp",0.4082,0.0174,8.5e-122,90,12402
+"indoor night temperature","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","out_t_x_smoke",0.0499,0.024,0.038,90,12402
+"indoor night temperature","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","smoke_day",0.3973,0.1308,0.0024,90,12402
+"CO2 anomaly","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","heat",1.0853,12.3668,0.93,90,12311
+"CO2 anomaly","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","smoke_day",-8.3953,11.5925,0.47,90,12311
+"CO2 anomaly","hot day (local 90th pct)","Europe","hot indoors (AC unlikely)","heat_x_smoke",25.8928,12.4436,0.037,90,12311

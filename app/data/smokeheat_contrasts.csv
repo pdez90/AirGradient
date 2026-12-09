@@ -1,0 +1,45 @@
+"region","contrast","outcome","homes","median_a","median_b","median_diff","pct_homes_up","p_wilcoxon"
+"All","smoke + heat minus smoke only","io",646,0.3957,0.3773,-0.0067,46.9,0.54
+"All","smoke + heat minus smoke only","in_pm",646,5.5938,5.8028,-0.0398,49.2,0.85
+"All","smoke + heat minus smoke only","out_ref",646,13.7912,15.3127,-0.1285,48.6,0.29
+"All","smoke + heat minus smoke only","co2_anom",641,35.8,30.9667,6.8694,53.8,0.014
+"All","smoke + heat minus heat only","in_mean",378,26.1332,25.8757,0.3476,63,1.4e-09
+"All","smoke + heat minus heat only","in_night",377,25.4333,25.1767,0.3167,64.7,4.3e-10
+"All","smoke + heat minus heat only","out_temp",378,29.87,29.615,0.3367,67.5,1.8e-16
+"All","smoke + heat minus heat only","h26",378,14.1667,11.5,0,40.7,5.4e-05
+"All","smoke + heat minus heat only","co2_anom",375,29.26,18.04,2.125,52,0.27
+"All","smoke + heat minus neither","in_pm",660,5.4671,2.4641,2.5135,80.6,1.4e-72
+"All","smoke + heat minus neither","in_mean",660,25.2285,22.9048,1.9183,90.6,2.1e-96
+"North America","smoke + heat minus smoke only","io",414,0.2412,0.2947,-0.0221,37,5.4e-05
+"North America","smoke + heat minus smoke only","in_pm",414,3.6744,4.6816,-0.2858,41.3,0.00012
+"North America","smoke + heat minus smoke only","out_ref",414,13.9501,17.0709,-1.3644,43.5,0.047
+"North America","smoke + heat minus smoke only","co2_anom",411,47.6,41.4333,3.9833,52.6,0.12
+"North America","smoke + heat minus heat only","in_mean",162,24.0312,23.9518,0.0777,54.9,0.074
+"North America","smoke + heat minus heat only","in_night",162,23.3075,23.3375,0.1528,56.8,0.033
+"North America","smoke + heat minus heat only","out_temp",162,28.405,28.4383,0.2215,66.7,6.6e-07
+"North America","smoke + heat minus heat only","h26",162,0.8125,0.0769,0,32.1,0.6
+"North America","smoke + heat minus heat only","co2_anom",160,42.8167,15.45,14.375,57.5,0.042
+"North America","smoke + heat minus neither","in_pm",424,3.6288,2.2259,1.0662,74.1,5.5e-34
+"North America","smoke + heat minus neither","in_mean",424,24.1367,22.548,1.4029,88,7.9e-59
+"Europe","smoke + heat minus smoke only","io",198,0.6861,0.5882,0.0622,66.7,9.6e-07
+"Europe","smoke + heat minus smoke only","in_pm",198,9.08,7.2732,1.245,65.7,8.7e-07
+"Europe","smoke + heat minus smoke only","out_ref",198,13.3717,12.521,0.9525,59.1,0.0012
+"Europe","smoke + heat minus smoke only","co2_anom",197,27.85,14.225,17.5,57.9,0.011
+"Europe","smoke + heat minus heat only","in_mean",188,27.4892,26.9878,0.5786,71.3,5e-11
+"Europe","smoke + heat minus heat only","in_night",187,26.7167,26.1333,0.4292,71.1,5.4e-10
+"Europe","smoke + heat minus heat only","out_temp",188,30.0738,29.665,0.4125,69.1,8.5e-11
+"Europe","smoke + heat minus heat only","h26",188,21.3333,18.2,0,48.4,3.7e-06
+"Europe","smoke + heat minus heat only","co2_anom",187,26.4,22.4667,-3.6733,48.7,0.73
+"Europe","smoke + heat minus neither","in_pm",201,9.05,3.2017,5.4054,91.5,1.5e-31
+"Europe","smoke + heat minus neither","in_mean",201,27.5347,23.5481,3.7143,97.5,1.9e-34
+"Other regions","smoke + heat minus smoke only","io",34,0.5562,0.5516,0.0373,52.9,0.18
+"Other regions","smoke + heat minus smoke only","in_pm",34,12.0765,8.3985,-0.0363,50,0.95
+"Other regions","smoke + heat minus smoke only","out_ref",34,22.9633,23.7579,-0.3969,50,0.99
+"Other regions","smoke + heat minus smoke only","co2_anom",33,-4.2,20.9581,-18.7631,45.5,0.46
+"Other regions","smoke + heat minus heat only","in_mean",28,28.7126,28.2184,0.051,53.6,0.55
+"Other regions","smoke + heat minus heat only","in_night",28,27.8833,26.9713,0.4333,67.9,0.11
+"Other regions","smoke + heat minus heat only","out_temp",28,31.86,31.6293,0.005,60.7,0.23
+"Other regions","smoke + heat minus heat only","h26",28,21.2353,20.5,0,39.3,0.47
+"Other regions","smoke + heat minus heat only","co2_anom",28,0.2167,4.9317,-8.7,42.9,0.8
+"Other regions","smoke + heat minus neither","in_pm",35,11.895,3.9616,7.465,97.1,1.5e-09
+"Other regions","smoke + heat minus neither","in_mean",35,27.8271,27.6989,0.7697,82.9,0.00048

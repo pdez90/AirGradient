@@ -37,7 +37,7 @@ sites <- read.csv(file.path(rdir, "ag_sites.csv"), stringsAsFactors = FALSE)[, c
 homes <- sites[sites$location_id %in% unique(sd$location_id), ]
 
 vfile <- file.path(odir, "home_day_voc.parquet")
-con <- dbConnect(duckdb()); invisible(dbExecute(con, "SET TimeZone = 'UTC'"))
+con <- dbConnect(duckdb())                       # utc_time is a plain TIMESTAMP, so no time-zone setting is needed
 if (!file.exists(vfile)) {
   dbWriteTable(con, "homes", homes, overwrite = TRUE)
   invisible(dbExecute(con, sprintf("COPY (

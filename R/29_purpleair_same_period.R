@@ -47,7 +47,6 @@ op <- options(width = 220)
 
 con <- dbConnect(duckdb())
 q <- function(s) invisible(dbExecute(con, s)); g <- function(s) dbGetQuery(con, s)
-q("SET TimeZone = 'UTC'")
 q("CREATE MACRO epa(pa, rh) AS CASE
    WHEN pa IS NULL OR rh IS NULL THEN NULL
    WHEN pa < 30  THEN 0.524*pa - 0.0862*rh + 5.75
@@ -62,8 +61,10 @@ q("CREATE MACRO ab(a, b) AS CASE
    ELSE (a + b) / 2 END")
 NAMES <- "['ts','lon','lat','elev','st','cnt','v','note']"
 src <- function(ym, io, var) { f <- file.path(pa_dir, sprintf("%s_purpleair_conus_%s_%s.txt", ym, io, var)); if (file.exists(f)) f else NA }
-rd <- function(f) sprintf("(SELECT st, date_trunc('hour', ts::TIMESTAMP) AS h, avg(v) AS v
-  FROM read_csv('%s', delim='\\t', header=true, names=%s, ignore_errors=true) WHERE v IS NOT NULL GROUP BY 1, 2)", f, NAMES)
+# timestamps are read as text and parsed directly (all are UTC, written as ...-0000), so no time-zone extension is needed
+rcsv <- function(f) sprintf("read_csv('%s', delim='\\t', header=true, names=%s, types={'ts': 'VARCHAR'}, ignore_errors=true)", f, NAMES)
+rd <- function(f) sprintf("(SELECT st, date_trunc('hour', strptime(left(ts, 19), '%%Y-%%m-%%dT%%H:%%M:%%S')) AS h, avg(v) AS v
+  FROM %s WHERE v IS NOT NULL GROUP BY 1, 2)", rcsv(f))
 
 # ---- 1. hourly pairs, month by month (cached) ----------------------------------------------------
 for (m in format(seq(start_d, as.Date("2025-08-01"), by = "month"), "%Y_%m")) {
@@ -73,8 +74,7 @@ for (m in format(seq(start_d, as.Date("2025-08-01"), by = "month"), "%Y_%m")) {
     cat(m, "missing files, skipped\n"); next }
   for (io in c("indoor", "outdoor"))      # stations and their coordinates this month
     q(sprintf("CREATE OR REPLACE TEMP TABLE st_%s AS SELECT st, median(lon) lon, median(lat) lat
-               FROM read_csv('%s', delim='\\t', header=true, names=%s, ignore_errors=true) WHERE lon IS NOT NULL GROUP BY st",
-              io, need[[paste(io, "humidity")]], NAMES))
+               FROM %s WHERE lon IS NOT NULL GROUP BY st", io, rcsv(need[[paste(io, "humidity")]])))
   q(sprintf("CREATE OR REPLACE TEMP TABLE pr AS
     WITH c AS (SELECT i.st AS ist, o.st AS ost, i.lon, i.lat,
                  6371000 * 2 * asin(sqrt(pow(sin(radians(o.lat - i.lat) / 2), 2) +

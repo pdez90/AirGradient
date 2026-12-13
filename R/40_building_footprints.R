@@ -20,7 +20,7 @@
 # and deleted again; expect a few hours). The script can be stopped and restarted.
 # Inputs : ag_sites.csv, smoke_heat/home_day.csv.gz (32)
 # Outputs: data/derived/buildings/dataset-links.csv         Microsoft's list of tiles
-#          data/derived/buildings/near/<quadkey>.rds        buildings within 150 m of homes, per tile
+#          data/derived/buildings/near_v2/<quadkey>.rds       buildings within 150 m of homes, per tile
 #          data/derived/buildings/home_building.csv         one row per home (stays on this computer)
 #          data/derived/buildings/coverage_by_region.csv    aggregates (safe to share)
 # Needs sf and jsonlite.
@@ -28,11 +28,11 @@
 suppressPackageStartupMessages({ library(sf); library(jsonlite) })
 root <- path.expand("~/Downloads/AirGradient")
 rdir <- file.path(root, "data", "derived")
-bdir <- file.path(rdir, "buildings"); ndir <- file.path(bdir, "near")
+bdir <- file.path(rdir, "buildings"); ndir <- file.path(bdir, "near_v2")   # v2: an earlier version skipped parts of some tiles
 for (p in c(bdir, ndir)) dir.create(p, showWarnings = FALSE, recursive = TRUE)
 op <- options(width = 200, timeout = 7200)
 LINKS <- "https://bfppub.blob.core.windows.net/%24web/2026-08-13/dataset-links.csv"   # from the project's README (github.com/microsoft/GlobalMLBuildingFootprints)
-MAX_HOMES <- Inf       # set to Inf after a successful test run
+MAX_HOMES <- Inf       # 25 for a quick test
 NEAR_M <- 150; OWN_M <- 30; HOOD_M <- 100
 
 # ---- homes and their level-9 tiles (worked out on this computer) ------------------------------
@@ -69,11 +69,11 @@ read_tile <- function(file, hh) {            # hh: homes in this tile
   con <- gzfile(file, "r"); on.exit(close(con)); keep <- character(0); pad <- NEAR_M / 111000 * 1.6
   repeat {
     ln <- readLines(con, n = 50000, warn = FALSE); if (!length(ln)) break
-    m <- regmatches(ln, regexpr("-?[0-9]+\\.[0-9]+\\s*,\\s*-?[0-9]+\\.[0-9]+", ln))      # first "lon, lat" of each footprint
-    if (length(m) != length(ln)) next
-    xy <- do.call(rbind, strsplit(m, ",")); lo <- num(xy[, 1]); la <- num(xy[, 2])
+    rx <- regexpr("-?[0-9]+(\\.[0-9]+)?\\s*,\\s*-?[0-9]+(\\.[0-9]+)?", sub("^.*\"coordinates\"", "", ln))      # first "lon, lat" of each footprint
+    lo <- la <- rep(NA_real_, length(ln)); has <- rx > 0 & grepl("coordinates", ln, fixed = TRUE)                               # lines without coordinates are skipped one by one
+    if (any(has)) { xy <- do.call(rbind, strsplit(regmatches(sub("^.*\"coordinates\"", "", ln[has]), regexpr("-?[0-9]+(\\.[0-9]+)?\\s*,\\s*-?[0-9]+(\\.[0-9]+)?", sub("^.*\"coordinates\"", "", ln[has]))), ",")); lo[has] <- num(xy[, 1]); la[has] <- num(xy[, 2]) }
     ok <- rep(FALSE, length(ln))
-    for (i in seq_len(nrow(hh))) ok <- ok | (abs(la - hh$lat[i]) < pad & abs(lo - hh$lon[i]) < pad / max(cos(hh$lat[i] * pi / 180), 0.2))
+    for (i in seq_len(nrow(hh))) ok <- ok | (has & abs(la - hh$lat[i]) < pad & abs(lo - hh$lon[i]) < pad / max(cos(hh$lat[i] * pi / 180), 0.2))
     keep <- c(keep, ln[ok])
   }
   if (!length(keep)) return(NULL)

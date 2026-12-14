@@ -63,11 +63,13 @@ q("CREATE TABLE ih AS SELECT i.location_id, i.utc_time, i.date, i.hr, i.pm_epa A
 say("indoor hours with an outdoor reference: ", g("SELECT count(*) AS n FROM ih")$n)
 hm <- read.csv(file.path(rdir, "ventilation", "home_metrics.csv"), stringsAsFactors = FALSE)[, c("location_id", "aer", "n_decays", "finf_cold", "median_income", "median_year_built")]
 loc <- g("SELECT location_id, lat, lon FROM sites WHERE location_type = 'Indoor'")
+dcf <- file.path(rdir, "ventilation", "co2_decays.csv"); dc <- if (file.exists(dcf)) read.csv(dcf, stringsAsFactors = FALSE)[, c("location_id", "start", "aer")] else NULL
+if (!is.null(dc)) dc$date <- as.Date(substr(dc$start, 1, 10))
 hh <- g("SELECT location_id, utc_time, in_epa AS cin, out_epa AS cout FROM ih WHERE month(date) IN (11, 12, 1, 2, 3) ORDER BY location_id, utc_time")
 hh$utc_time <- as.POSIXct(hh$utc_time, tz = "UTC"); say(nrow(hh), " cold-season indoor hours in ", length(unique(hh$location_id)), " homes")
 
 # ---- per home: loss rate and infiltration from PM2.5 ---------------------------------------------------------------------
-per_home <- function(z) { tt <- seq(min(z$utc_time), max(z$utc_time), by = 3600); m <- match(tt, z$utc_time); cin <- z$cin[m]; cout <- z$cout[m]; n <- length(tt)
+per_home <- function(z) { dd <- if (is.null(dc)) NULL else dc[dc$location_id == z$location_id[1], ]; tt <- seq(min(z$utc_time), max(z$utc_time), by = 3600); m <- match(tt, z$utc_time); cin <- z$cin[m]; cout <- z$cout[m]; n <- length(tt)
   if (n < 300) return(NULL)
   # first-order mass balance on clean consecutive hours
   i <- 2:n; i <- i[!is.na(cin[i]) & !is.na(cin[i - 1]) & !is.na(cout[i]) & cout[i] < CLEAN]
@@ -80,7 +82,13 @@ per_home <- function(z) { tt <- seq(min(z$utc_time), max(z$utc_time), by = 3600)
     if (k - p < MIN_FALL) next; y <- cin[p:k] - base; if (any(y <= 0.5)) { j <- which(y <= 0.5)[1] - 1; if (j < MIN_FALL + 1) next; y <- y[1:j] }
     x <- seq_along(y) - 1; f <- lm.fit(cbind(1, x), log(y)); r2 <- 1 - sum(f$residuals^2) / sum((log(y) - mean(log(y)))^2); s <- -f$coefficients[2]
     if (is.finite(r2) && r2 >= 0.9 && s > 0.05 && s < 5) rates <- c(rates, s) }
-  data.frame(location_id = z$location_id[1], hours = n, train_hours = length(i), D_ar = if (ok_ar) -log(ar[1]) else NA, finf_ar = if (ok_ar) ar[2] / (1 - ar[1]) else NA,
+  # the same mass balance on hours close in time to the home's CO2 decays (within 1 and within 15 days)
+  near <- function(W) { if (is.null(dd) || !nrow(dd)) return(c(NA, NA, NA)); day <- as.Date(format(tt, "%Y-%m-%d")); dist <- vapply(day, function(d0) min(abs(as.numeric(d0 - dd$date))), 0)
+    j <- i[dist[i] <= W]; if (length(j) < 72) return(c(NA, NA, NA)); f <- tryCatch(lm.fit(cbind(cin[j - 1], cout[j], 1), cin[j])$coefficients, error = function(e) rep(NA, 3))
+    if (!all(is.finite(f)) || f[1] <= 0 || f[1] >= 0.99 || f[2] <= 0) return(c(NA, NA, NA)); aw <- median(dd$aer[vapply(dd$date, function(d0) any(abs(as.numeric(day[j] - d0)) <= W), TRUE)])
+    c(-log(f[1]), f[2] / (1 - f[1]), aw) }
+  n1 <- near(1); n15 <- near(15)
+  data.frame(location_id = z$location_id[1], hours = n, D_ar_1d = n1[1], finf_ar_1d = n1[2], aer_1d = n1[3], D_ar_15d = n15[1], finf_ar_15d = n15[2], aer_15d = n15[3], train_hours = length(i), D_ar = if (ok_ar) -log(ar[1]) else NA, finf_ar = if (ok_ar) ar[2] / (1 - ar[1]) else NA,
              peaks = length(rates), D_peak = if (length(rates) >= MIN_PEAKS) median(rates) else NA) }
 ph <- do.call(rbind, lapply(split(hh, hh$location_id), function(z) tryCatch(per_home(z), error = function(e) NULL)))
 ph$entry_ar <- ph$finf_ar * ph$D_ar; ph$entry_peak <- ph$finf_ar * ph$D_peak
@@ -103,6 +111,12 @@ k <- is.finite(x$aer); imp <- data.frame(implied_deposition_k_from_D_peak = md(x
 cat("\n2. Each PM2.5-only quantity against CO2-decay air exchange (rank correlation across homes):\n"); print(t2, row.names = FALSE)
 cat("\n   Implied deposition (D minus air exchange, per hour) and penetration (Finf x D / air exchange), medians:\n"); print(imp, row.names = FALSE)
 write.csv(t2, file.path(odir, "pm_aer_validation.csv"), row.names = FALSE)
+tm <- do.call(rbind, lapply(list(c("whole cold season", "D_ar", "finf_ar", "aer"), c("hours within 15 days of the CO2 decays", "D_ar_15d", "finf_ar_15d", "aer_15d"), c("hours within 1 day of the CO2 decays", "D_ar_1d", "finf_ar_1d", "aer_1d")), function(v) {
+  D <- x[[v[2]]]; Fi <- x[[v[3]]]; A <- x[[v[4]]]; k <- is.finite(D) & is.finite(Fi) & is.finite(A); s <- sp(Fi[k] * D[k], A[k])
+  data.frame(particle_estimates_from = v[1], homes = sum(k), median_loss_rate_D = md(D[k]), median_infiltration = md(Fi[k]), median_co2_aer = md(A[k]), implied_penetration_P = md(Fi[k] * D[k] / A[k]),
+             spearman_entry_rate_with_co2_aer = s[1], p = s[2]) }))
+cat("\n   Particle estimates matched in time to the CO2 decays (if P rises towards 0.8-1 with closer matching, the low P comes from comparing different conditions):\n"); print(tm, row.names = FALSE)
+write.csv(tm, file.path(odir, "pm_aer_time_matched.csv"), row.names = FALSE)
 
 # ---- 3. cross-validated prediction of CO2 air exchange --------------------------------------------------------------------
 cv <- function(form, label) { d <- x[is.finite(x$aer) & x$aer > 0, ]; vars <- all.vars(form)[-1]; d <- d[complete.cases(d[, vars, drop = FALSE]) & is.finite(d$lat), ]
@@ -115,5 +129,9 @@ x$lD_peak <- log(x$D_peak); x$lD_ar <- log(x$D_ar); x$lF <- log(pmax(x$finf_ar, 
 t3 <- do.call(rbind, list(cv(log(aer) ~ 1, "none (the average)"), cv(log(aer) ~ lpred, "building-physics model prediction"), cv(log(aer) ~ yb + linc, "tract year built and income"),
   cv(log(aer) ~ lD_peak, "D_peak"), cv(log(aer) ~ lD_ar + lF, "D_ar and Finf"), cv(log(aer) ~ lD_peak + lF, "D_peak and Finf"), cv(log(aer) ~ lD_peak + lD_ar + lF, "D_peak, D_ar and Finf"),
   cv(log(aer) ~ lD_peak + lD_ar + lF + yb + linc, "PM2.5 quantities + year built and income")))
+x_all <- x; full <- complete.cases(x[, c("lD_peak", "lD_ar", "lF", "yb", "linc", "lpred")]) & is.finite(x$aer) & is.finite(x$lat)
+x <- x_all[full, ]; t3b <- do.call(rbind, list(cv(log(aer) ~ 1, "none (the average)"), cv(log(aer) ~ lpred, "building-physics model prediction"), cv(log(aer) ~ yb + linc, "tract year built and income"),
+  cv(log(aer) ~ lD_peak + lD_ar + lF, "D_peak, D_ar and Finf"), cv(log(aer) ~ lD_peak + lD_ar + lF + yb + linc, "PM2.5 quantities + year built and income"))); x <- x_all
+if (!is.null(t3b)) t3b$sample <- "same homes for every model"; t3$sample <- "all homes with these predictors"; t3 <- rbind(t3, t3b)
 cat("\n3. Predicting CO2-decay air exchange in homes left out (10 folds of 2-degree squares; log scale):\n"); print(t3, row.names = FALSE); write.csv(t3, file.path(odir, "pm_aer_cv.csv"), row.names = FALSE)
 say("done. Files in ", odir); options(op)

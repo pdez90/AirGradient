@@ -44,7 +44,7 @@ cat(nrow(h), "homes in", length(tiles), "MODIS tiles;", length(days), "warm-seas
 ntd <- nrow(unique(merge(d[, c("location_id", "date")], h[, c("location_id", "tile")])[, c("tile", "date")]))
 cat(sprintf("A full run fetches about %d tile-days (only tiles with a home that has data that day), roughly %.0f GB in total (each file is deleted after it is read)\n", ntd, ntd * 6.7 / 1024))
 curl <- function(args) suppressWarnings(system2("curl", args, stdout = TRUE, stderr = TRUE))
-cj <- file.path(odir, "cookies.txt")
+cj <- file.path(odir, "cookies.txt"); unlink(cj)   # start every run with a fresh login session
 
 # ---- 1. one day's file list from NASA's catalogue (no login needed) ------------------------------------------------
 listing <- function(day) { rf <- tempfile(fileext = ".json"); url <- sprintf("%s&temporal=%sT00:00:00Z,%sT23:59:59Z", CMR, day, day)
@@ -87,7 +87,7 @@ dayhomes <- split(d$location_id, as.character(d$date))
 todo <- as.Date(names(days)); todo <- todo[!file.exists(file.path(ddir, paste0(todo, ".csv")))]
 if (is.finite(MAX_DAYS)) todo <- head(todo, MAX_DAYS)
 cat(length(days) - sum(!file.exists(file.path(ddir, paste0(names(days), ".csv")))), "days already done;", length(todo), "to do in this run\n")
-t0 <- Sys.time(); n_fail <- 0; n_ok <- 0
+t0 <- Sys.time(); n_fail <- 0; n_ok <- 0; last_url <- ""
 for (i in seq_along(todo)) { day <- todo[i]; li <- listing(day)
   if (is.null(li)) { message("  ", day, ": the catalogue did not answer; skipped (run again later to retry)"); next }
   li <- li[li$tile %in% unique(h$tile[h$location_id %in% dayhomes[[as.character(day)]]]) & !duplicated(li$tile), ]; res <- list(); bad <- 0   # only tiles with a home that has data that day
@@ -96,14 +96,16 @@ for (i in seq_along(todo)) { day <- todo[i]; li <- listing(day)
   invisible(curl(c("-sSL", "-n", "-b", shQuote(cj), "-c", shQuote(cj), "-Z", "--parallel-max", PAR, "--max-time", "900", "-K", shQuote(cfg)))); unlink(cfg)
   for (k in seq_len(nrow(li))) { tf <- tfs[k]; out <- NULL; code <- "000"
     for (try in 1:3) { if (try == 1 && file.exists(tf) && file.size(tf) > 1e5) code <- "200" else { unlink(tf)
-      code <- tail(curl(c("-sSL", "-n", "-b", shQuote(cj), "-c", shQuote(cj), "--max-time", "900", "-w", shQuote("%{http_code}"), "-o", shQuote(tf), shQuote(li$href[k]))), 1) }
-      if (identical(code, "401") || identical(code, "403")) break
+      r <- curl(c("-sSL", "-n", "--max-redirs", "20", "-b", shQuote(cj), "-c", shQuote(cj), "--max-time", "900", "-w", shQuote("%{http_code} %{url_effective}"), "-o", shQuote(tf), shQuote(li$href[k])))
+      lr <- strsplit(tail(r, 1), " ")[[1]]; code <- lr[1]; last_url <- sub("[?].*", "", if (length(lr) > 1) lr[2] else "")
+      if (code %in% c("302", "401", "403")) { unlink(cj); if (n_ok == 0) message("    ", li$tile[k], ": HTTP ", code, " at ", last_url, "; retrying with a fresh login") } }
+      if (try == 3 && code %in% c("401", "403")) break
       if (!identical(code, "200")) { Sys.sleep(5 * try); next }
       out <- tryCatch(suppressWarnings(read_tile(tf, h[h$tile == li$tile[k], ])), error = function(e) { if (try == 3) message("    ", li$tile[k], ": ", conditionMessage(e)); NULL })
       if (!is.null(out)) break; Sys.sleep(5 * try) }
     unlink(tf)
     if (is.null(out)) { bad <- bad + 1; n_fail <- n_fail + 1
-      if (n_ok == 0 && n_fail >= 3) stop("The first three files could not be fetched or read (last HTTP code ", code, "). ",
+      if (n_ok == 0 && n_fail >= 3) stop("The first three files could not be fetched or read (last HTTP code ", code, if (exists("last_url") && nzchar(last_url)) paste0(" at ", last_url) else "", "). ",
         if (code %in% c("401", "403")) "The Earthdata login was refused: check ~/.netrc, and sign in once at https://urs.earthdata.nasa.gov to accept the data-use terms." else "Paste this log and I will look.")
     } else { res[[length(res) + 1]] <- out; n_ok <- n_ok + 1 } }
   if (bad > 0) { message("  ", day, ": ", bad, " of ", nrow(li), " tiles failed; day not saved (run again later to retry)"); next }

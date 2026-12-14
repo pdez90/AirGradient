@@ -118,7 +118,7 @@ t3 <- do.call(rbind, lapply(sort(unique(pa$year)), function(y) { z <- pa[pa$year
 cat("\n3. Summer (May-Sep) by year, PurpleAir pairs, EPA-corrected (within homes):\n"); print(t3, row.names = FALSE); write.csv(t3, file.path(adir, "pa2018_by_year.csv"), row.names = FALSE)
 
 # ---- 4. episode responses ------------------------------------------------------------------------------------------------
-pa <- pa[order(pa$location_id, pa$date), ]; hi <- pa[pa$out_pm >= HIGH_DAY & pa$warm, c("location_id", "date", "out_pm")]
+pa <- pa[order(pa$location_id, pa$date), ]; hi <- pa[pa$out_pm >= HIGH_DAY, c("location_id", "date", "out_pm")]   # all seasons; cold-season episodes serve as a non-smoke comparison in script 67
 ep <- do.call(rbind, lapply(split(hi, hi$location_id), function(z) { s <- c(TRUE, diff(z$date) > 3); data.frame(location_id = z$location_id[s], start = z$date[s]) }))
 ep$ep <- seq_len(nrow(ep)); ep$w0 <- ep$start - PRE_DAYS - 1; ep$w1 <- ep$start + 4; say(nrow(ep), " home-episodes with a day of ", HIGH_DAY, " ug/m3 or more")
 hot <- pa[pa$out_pm >= HIGH_DAY, c("location_id", "date")]; ep$prior_smoke_days <- mapply(function(id, d) sum(hot$location_id == id & hot$date >= d - 365 & hot$date <= d - 4), ep$location_id, ep$start)
@@ -132,15 +132,21 @@ one <- function(w) { tt <- seq(min(w$utc_time), max(w$utc_time), by = 3600); m <
   pre <- cout[max(1, ar - 12):(ar - 1)]; if (sum(!is.na(pre)) < 6 || median(pre, na.rm = TRUE) >= CLEAN) return(NULL)
   tr <- 2:(ar - 24); tr <- tr[!is.na(cin[tr]) & !is.na(cin[tr - 1]) & !is.na(cout[tr]) & cout[tr] < CLEAN]; if (length(tr) < MIN_TRAIN) return(NULL)
   f <- tryCatch(lm.fit(cbind(cin[tr - 1], cout[tr], 1), cin[tr])$coefficients, error = function(e) NULL); if (is.null(f) || any(!is.finite(f)) || f[1] <= 0 || f[1] >= 0.99 || f[2] <= 0) return(NULL)
-  s0 <- ar - 24; if (is.na(cin[s0])) return(NULL); idx <- s0:min(length(tt), ar + 48); pred <- numeric(length(idx)); pred[1] <- cin[s0]
+  s0 <- ar - 24; if (is.na(cin[s0])) return(NULL); idx <- s0:min(length(tt), ar + 96); pred <- numeric(length(idx)); pred[1] <- cin[s0]
   for (j in 2:length(idx)) pred[j] <- f[1] * pred[j - 1] + f[2] * cout_f[idx[j]] + f[3]
-  rel <- idx - ar; lr <- log(pmax(cin[idx], 0.5) / pmax(pred, 0.5)); before <- mean(lr[rel < 0], na.rm = TRUE); after <- mean(lr[rel >= 6], na.rm = TRUE)
-  if (sum(!is.na(lr[rel >= 6])) < 12 || !is.finite(before)) return(NULL)
-  data.frame(response = after - before, peak = max(cout[ar:min(length(tt), ar + 48)], na.rm = TRUE), finf_clean = f[2] / (1 - f[1])) }
+  rel <- idx - ar; lr <- log(pmax(cin[idx], 0.5) / pmax(pred, 0.5)); before <- mean(lr[rel < 0], na.rm = TRUE); after <- mean(lr[rel >= 6 & rel <= 48], na.rm = TRUE)
+  if (sum(!is.na(lr[rel >= 6 & rel <= 48])) < 12 || !is.finite(before)) return(NULL)
+  wm <- function(a, b, v = lr) { k <- rel >= a & rel <= b; if (sum(!is.na(v[k])) < 3) NA else mean(v[k], na.rm = TRUE) }; ev <- rel >= 0 & rel <= 48; co <- cout[idx]
+  data.frame(response = after - before, peak = max(cout[ar:min(length(tt), ar + 48)], na.rm = TRUE), finf_clean = f[2] / (1 - f[1]),
+             lr_pre = before, lr_0_5 = wm(0, 5), lr_6_12 = wm(6, 12), lr_13_24 = wm(13, 24), lr_25_48 = wm(25, 48), lr_49_96 = wm(49, 96), out_49_96 = wm(49, 96, co),
+             out_0_48 = mean(co[ev], na.rm = TRUE), obs_0_48 = mean(cin[idx][ev], na.rm = TRUE), pred_0_48 = mean(pred[ev], na.rm = TRUE), base_in = mean(cin[idx][rel < 0], na.rm = TRUE),
+             hours_35 = sum(co[ev] >= ARRIVE, na.rm = TRUE)) }
 res <- lapply(split(hw, hw$ep), function(w) tryCatch(one(w), error = function(e) NULL)); res <- res[!vapply(res, is.null, TRUE)]
 er <- cbind(ep = as.integer(names(res)), do.call(rbind, res)); er <- merge(ep, er, by = "ep"); er$year <- as.integer(format(er$start, "%Y"))
+er$season <- ifelse(as.integer(format(er$start, "%m")) %in% 5:9, "warm", ifelse(as.integer(format(er$start, "%m")) %in% c(11, 12, 1, 2, 3), "cold", "other"))
+write.csv(er[, setdiff(names(er), c("ep", "w0", "w1"))], file.path(adir, "pa2018_episode_responses.csv"), row.names = FALSE)   # per episode, all seasons; stays on this computer (scripts 65, 67)
 say(nrow(er), " episodes with a usable clean period and arrival")
-write.csv(er[, c("location_id", "start", "peak", "response", "finf_clean", "prior_smoke_days")], file.path(adir, "pa2018_episode_responses.csv"), row.names = FALSE)   # per episode; stays on this computer (used by script 65)
+say(sum(er$season == "warm"), " of them in the warm season (May-Sep), used below"); er <- er[er$season == "warm", ]
 boot <- function(v) { v <- v[is.finite(v)]; if (length(v) < 10) return(c(NA, NA, NA)); set.seed(1); b <- replicate(500, mean(sample(v, replace = TRUE))); c(mean(v), quantile(b, c(0.025, 0.975))) }
 pc <- function(b) sprintf("%.0f%% (%.0f%% to %.0f%%)", 100 * (exp(b[1]) - 1), 100 * (exp(b[2]) - 1), 100 * (exp(b[3]) - 1))
 t4 <- do.call(rbind, lapply(sort(unique(er$year)), function(y) { z <- er[er$year == y, ]

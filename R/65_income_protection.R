@@ -35,8 +35,8 @@ hp <- file.path(odir, "home_predicted.csv"); hp <- if (file.exists(hp)) read.csv
 if (!is.null(hp)) { pc <- hp[grepl("cold", hp$season), c("location_id", "aer_pred", "finf_pred")]; names(pc)[2:3] <- c("aer_pred_cold", "finf_pred_cold")
   pw <- hp[grepl("warm", hp$season), c("location_id", "finf_pred")]; names(pw)[2] <- "finf_pred_warm"; hm <- merge(merge(hm, pc, all.x = TRUE), pw, all.x = TRUE) }
 hd <- read.csv(file.path(rdir, "smoke_heat", "home_day.csv.gz"), stringsAsFactors = FALSE); hd <- hd[hd$rgroup == "North America" & is.finite(hd$out_ref), ]
-ex <- aggregate(cbind(out_mean = out_ref, smoke_day = out_ref >= SMOKE) ~ location_id, hd, mean); ex$smoke_days_per_year <- 365 * ex$smoke_day
-a <- merge(hm, ex[, c("location_id", "out_mean", "smoke_days_per_year")], by = "location_id"); a$inc3 <- third(a$median_income); a <- a[!is.na(a$inc3), ]
+ex <- aggregate(cbind(out_mean = out_ref, smoke_day = out_ref >= SMOKE) ~ location_id, hd, mean); ex$smoke35_days_per_year <- 365 * ex$smoke_day
+a <- merge(hm, ex[, c("location_id", "out_mean", "smoke35_days_per_year")], by = "location_id"); a$inc3 <- third(a$median_income); a <- a[!is.na(a$inc3), ]
 cl <- function(v, lo = 0, hi = 1) ifelse(is.finite(v) & v >= lo & v <= hi, v, NA)
 a$finf_meas <- rowMeans(cbind(cl(a$finf_cold), cl(a$finf_warm)), na.rm = TRUE); a$finf_model <- rowMeans(cbind(a$finf_pred_cold, a$finf_pred_warm), na.rm = TRUE)
 ta <- do.call(rbind, lapply(levels(a$inc3), function(l) { z <- a[a$inc3 == l, ]
@@ -57,6 +57,7 @@ pts <- st_as_sf(loc, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
 stt <- st_transform(read_zip_shp(file.path(cdir, "shp", "cb_2023_us_state_500k.zip")), 4326); pts <- suppressMessages(st_join(pts, stt[, "STATEFP"], join = st_within))
 tr <- do.call(rbind, lapply(sort(unique(na.omit(pts$STATEFP))), function(fp) { zf <- file.path(cdir, "shp", sprintf("cb_2023_%s_tract_500k.zip", fp)); if (!file.exists(zf)) return(NULL); st_transform(read_zip_shp(zf)[, "GEOID"], 4326) }))
 pts <- suppressMessages(st_join(pts, tr, join = st_within)); pl <- st_drop_geometry(pts)[, c("location_id", "GEOID")]
+write.csv(pl, file.path(odir, "pa_home_tract.csv"), row.names = FALSE)   # PurpleAir home to tract; stays on this computer (script 67)
 pl <- merge(pl, acs[, c("GEOID", "income", "year_built")], by = "GEOID", all.x = TRUE)
 cat("\nPurpleAir homes:", nrow(loc), "| with a tract:", sum(!is.na(pl$GEOID)), "| with tract income:", sum(is.finite(pl$income)), "\n")
 
@@ -68,6 +69,7 @@ ph <- do.call(rbind, lapply(split(pa, pa$location_id), function(z) { c0 <- z[z$o
 p <- merge(ph, pl, by = "location_id"); p <- p[is.finite(p$income), ]; p$inc3 <- third(p$income)
 p$finf_meas <- rowMeans(cbind(cl(p$finf_cold), cl(p$finf_warm)), na.rm = TRUE)
 ef <- file.path(odir, "pa2018_episode_responses.csv"); er <- if (file.exists(ef)) merge(read.csv(ef), p[, c("location_id", "income", "inc3")], by = "location_id") else NULL
+if (!is.null(er) && "season" %in% names(er)) er <- er[er$season == "warm", ]
 tp <- do.call(rbind, lapply(levels(p$inc3), function(l) { z <- p[p$inc3 == l, ]; e <- if (is.null(er)) NULL else er[er$inc3 == l, ]
   data.frame(network = "PurpleAir", income_third = l, homes = nrow(z), median_income = md(z$income), everyday_infiltration_cold = md(cl(z$finf_cold)), everyday_infiltration_warm = md(cl(z$finf_warm)),
              outdoor_pm25_mean = md(z$out_mean), days_35_or_more_per_year_mean = round(mean(z$smoke35_days_per_year, na.rm = TRUE), 1), smoke_episodes = if (is.null(e)) NA else nrow(e),

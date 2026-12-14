@@ -15,7 +15,7 @@
 # Sensor ageing can also change readings (see the drift analysis, script 06).
 #
 # Inputs : PurpleAir archive (PA_DIR, default ~/Downloads/PurpleAir_EPA), purpleair_same_period/hourly_v2 (script 29)
-# Outputs: data/derived/airexchange/pa2018_{by_year,episodes_by_year,adaptation}.csv (aggregates)
+# Outputs: data/derived/airexchange/pa2018_{by_year,episodes_by_year,adaptation}.csv (aggregates); pa2018_episode_responses.csv (per episode, stays here)
 # Run    : about 30-60 minutes the first time (reading the 2018-2021 archive); reruns reuse the monthly cache.
 
 suppressPackageStartupMessages({ library(DBI); library(duckdb) })
@@ -140,6 +140,7 @@ one <- function(w) { tt <- seq(min(w$utc_time), max(w$utc_time), by = 3600); m <
 res <- lapply(split(hw, hw$ep), function(w) tryCatch(one(w), error = function(e) NULL)); res <- res[!vapply(res, is.null, TRUE)]
 er <- cbind(ep = as.integer(names(res)), do.call(rbind, res)); er <- merge(ep, er, by = "ep"); er$year <- as.integer(format(er$start, "%Y"))
 say(nrow(er), " episodes with a usable clean period and arrival")
+write.csv(er[, c("location_id", "start", "peak", "response", "finf_clean", "prior_smoke_days")], file.path(adir, "pa2018_episode_responses.csv"), row.names = FALSE)   # per episode; stays on this computer (used by script 65)
 boot <- function(v) { v <- v[is.finite(v)]; if (length(v) < 10) return(c(NA, NA, NA)); set.seed(1); b <- replicate(500, mean(sample(v, replace = TRUE))); c(mean(v), quantile(b, c(0.025, 0.975))) }
 pc <- function(b) sprintf("%.0f%% (%.0f%% to %.0f%%)", 100 * (exp(b[1]) - 1), 100 * (exp(b[2]) - 1), 100 * (exp(b[3]) - 1))
 t4 <- do.call(rbind, lapply(sort(unique(er$year)), function(y) { z <- er[er$year == y, ]

@@ -31,7 +31,7 @@ gdir <- file.path(root, "data", "derived", "street_view_google"); idir <- file.p
 op <- options(width = 200)
 MODEL     <- "qwen2.5vl:32b"
 OLLAMA    <- "http://localhost:11434"
-MAX_HOMES <- 50        # 50 = the homes Claude coded (run first); 200 = the whole sample; Inf = every home
+MAX_HOMES <- Inf       # 50 = the homes Claude coded (run first); 200 = the whole sample; Inf = every home
 out_f <- file.path(gdir, paste0("model_coding_", gsub("[^A-Za-z0-9.]+", "_", MODEL), "_v2.csv"))   # v2 = questions as revised on 14 Dec 2026
 
 GATE <- c("yes", "no")     # asked first; if "no", nothing else is asked and every feature is "unclear"

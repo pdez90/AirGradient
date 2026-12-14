@@ -19,7 +19,7 @@
 # Inputs : ag_sites.csv, smoke_heat/home_day.csv.gz (32), buildings/home_building.csv (40, optional)
 # Outputs: data/derived/landcover/home_landcover.csv (per home, stays on this computer; no coordinates in it)
 #          data/derived/landcover/{landcover_by_region.csv, tree_thirds.csv, landcover_correlations.csv,
-#          landcover_models.csv, region_gap_adjusted.csv}   (aggregates only)
+#          landcover_models.csv, landcover_models_adjusted.csv, region_gap_adjusted.csv}   (aggregates only)
 
 if (!requireNamespace("terra", quietly = TRUE)) stop('This script needs the terra package. Run install.packages("terra") in R, then run it again.')
 root <- path.expand("~/Downloads/AirGradient")
@@ -111,8 +111,9 @@ OUT <- c(pm_slope = "indoor PM2.5 per unit outdoor PM2.5", io_elevated = "indoor
          day_night_drop = "indoor day maximum minus night mean on the hottest 10% of days (C)")
 m <- merge(out, lc, by = "location_id")
 bf <- file.path(rdir, "buildings", "home_building.csv")
-if (file.exists(bf)) { b <- read.csv(bf, stringsAsFactors = FALSE); b <- b[!is.na(b$own_dist_m), c("location_id", "height_m", "median_height_100m", "built_share_100m")]
-  m <- merge(m, b, by = "location_id", all.x = TRUE); m$taller_surroundings <- m$median_height_100m - m$height_m } else m$median_height_100m <- m$taller_surroundings <- NA
+if (file.exists(bf)) { b <- read.csv(bf, stringsAsFactors = FALSE); b <- b[!is.na(b$own_dist_m), c("location_id", "height_m", "median_height_100m", "built_share_100m", "area_m2", "attached")]
+  m <- merge(m, b, by = "location_id", all.x = TRUE); m$taller_surroundings <- m$median_height_100m - m$height_m
+  m$large <- as.numeric(m$area_m2 >= 1000); m$att <- as.numeric(as.logical(m$attached)) } else m$median_height_100m <- m$taller_surroundings <- m$large <- m$att <- m$built_share_100m <- NA
 cat("\n", nrow(m), "homes with warm-season outcomes and land cover\n"); print(table(m$rgroup))
 PRED <- c(tree_100m = "tree cover within 100 m", tree_250m = "tree cover within 250 m", tree_500m = "tree cover within 500 m", green_250m = "any vegetation within 250 m",
           built_250m = "built-up land within 250 m", median_height_100m = "median height of buildings within 100 m (m)", taller_surroundings = "surrounding buildings taller than own, by (m)")
@@ -142,6 +143,22 @@ t3 <- do.call(rbind, lapply(REG, function(r) do.call(rbind, lapply(names(PRED), 
 if (is.null(t3)) cat("\n3. Too few homes for models\n") else {
   cat("\n3. Models: tree cover within 250 m (all models are in landcover_models.csv):\n"); print(t3[t3$measure == PRED[["tree_250m"]], ], row.names = FALSE)
   cat("\n   Models: surrounding building height and night cooling:\n"); print(t3[grepl("height|taller", t3$measure) & grepl("night|drop", t3$outcome), ], row.names = FALSE) }
+
+# ---- 3b. tree cover again, also adjusted for the building ---------------------------------------------------------
+# Leafy areas have far fewer large buildings, so tree cover partly stands for building type. Here each tree-cover model
+# is fitted twice on the same homes (those whose own building was found in script 40): adjusted for outdoor temperature
+# only, and also for building type (large building of 1,000 m2 or more; attached) and the built share within 100 m.
+ADJB <- c("large", "att", "built_share_100m")
+t3b <- do.call(rbind, lapply(REG, function(r) do.call(rbind, lapply(c("tree_100m", "tree_250m", "tree_500m"), function(x) do.call(rbind, lapply(names(OUT), function(o) {
+  w <- m[m$rgroup == r, ]; w <- w[complete.cases(w[, c(x, o, "out_temp_warm", ADJB)]), ]; if (nrow(w) < 30 || sd(w[[x]]) == 0) return(NULL)
+  lo <- quantile(w[[o]], c(0.01, 0.99)); w$y <- pmin(pmax(w[[o]], lo[1]), lo[2]); w$x <- w[[x]] * 10
+  f1 <- summary(lm(y ~ x + out_temp_warm, w))$coefficients[2, ]; f2 <- summary(lm(reformulate(c("x", "out_temp_warm", ADJB), "y"), w))$coefficients[2, ]
+  ci <- function(f) sprintf("%.3g (%.3g to %.3g)", f[1], f[1] - 1.96 * f[2], f[1] + 1.96 * f[2])
+  data.frame(region = r, measure = PRED[[x]], per = "10 percentage points", outcome = OUT[[o]], homes = nrow(w), temperature_only = ci(f1), p = signif(f1[4], 2),
+             also_building_type_and_density = ci(f2), p_adjusted = signif(f2[4], 2), estimate_adjusted = signif(f2[1], 3), lo95_adjusted = signif(f2[1] - 1.96 * f2[2], 3), hi95_adjusted = signif(f2[1] + 1.96 * f2[2], 3)) }))))))
+if (is.null(t3b)) cat("\n3b. Too few homes with both land cover and a building footprint\n") else {
+  cat("\n3b. Tree cover within 250 m, adjusted for temperature only and also for building type and density (same homes):\n")
+  print(t3b[t3b$measure == PRED[["tree_250m"]], 1:9][, -c(2, 3)], row.names = FALSE); write.csv(t3b, file.path(odir, "landcover_models_adjusted.csv"), row.names = FALSE) }
 
 # ---- 4. does greenness account for the Europe - North America difference? -----------------------------------------
 ADJ <- c("tree_250m", "green_250m", "built_250m")

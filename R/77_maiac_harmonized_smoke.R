@@ -24,7 +24,7 @@ rd <- function(f, cols) { x <- read.csv(file.path(rdir, f), stringsAsFactors = F
 d <- read.csv(file.path(rdir, "smoke_heat", "home_day.csv.gz"), stringsAsFactors = FALSE, colClasses = c(class = "character"))[, c("location_id", "rgroup", "date", "out_temp", "in_mean", "class", "in_pm", "out_ref", "co2_anom")]
 d <- d[d$rgroup %in% c("North America", "Europe") & is.finite(d$out_temp) & as.integer(substr(d$date, 6, 7)) %in% 5:9, ]; d$date <- as.character(d$date); d <- d[order(d$location_id, d$date), ]
 d <- do.call(rbind, lapply(split(d, d$location_id), function(z) { if (nrow(z) < 60) return(NULL); z$heat <- flag_runs(z$out_temp > unname(quantile(z$out_temp, 0.95)), as.Date(z$date)); z$usual <- median(z$out_ref, na.rm = TRUE); z }))
-d$rise <- d$out_ref - d$usual >= RISE; cls <- as.integer(substr(d$class, 1, 1))
+d$rise <- d$out_ref - d$usual >= RISE; d$cls <- as.integer(substr(d$class, 1, 1))   # kept as a column: the merges below reorder rows
 m <- rd("maiac/home_day_maiac.csv.gz", c("location_id", "date", "n_5km", "smoke_frac_5km", "dust_px")); d <- merge(d, m, by = c("location_id", "date"), all.x = TRUE)
 d$valid <- is.finite(d$n_5km) & d$n_5km > 0 & is.finite(d$smoke_frac_5km); d$maiac <- ifelse(d$valid, d$smoke_frac_5km > 0, NA)
 f <- rbind(rd("firms/fire_radii_site_day.csv.gz", c("location_id", "date", "frp_300km")), rd("firms/fire_site_day.csv.gz", c("location_id", "date", "frp_300km"))); f <- f[!duplicated(f[, c("location_id", "date")]), ]
@@ -37,7 +37,7 @@ cat("Warm-season home-days:", paste(names(table(d$rgroup)), format(as.integer(ta
 
 # smoke (sm) and comparison (cl) days for each definition; NA = not used
 defs <- list(
-  "paper label (plume or fire, PM raised)"          = list(sm = cls %in% 2:4, cl = cls %in% 0),
+  "paper label (plume or fire, PM raised)"          = list(sm = d$cls %in% 2:4, cl = d$cls %in% 0),
   "MAIAC smoke"                                     = list(sm = d$maiac %in% TRUE, cl = d$maiac %in% FALSE),
   "MAIAC smoke + PM raised"                         = list(sm = d$maiac %in% TRUE & d$rise %in% TRUE, cl = d$maiac %in% FALSE & d$rise %in% FALSE),
   "MAIAC smoke + PM raised + fire within 300 km"    = list(sm = d$maiac %in% TRUE & d$rise %in% TRUE & d$fire %in% TRUE, cl = d$maiac %in% FALSE & d$rise %in% FALSE))

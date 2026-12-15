@@ -60,27 +60,31 @@ hd <- h[h$country == "Germany", ]
 dz <- file.path(raw, "zensus2022_gebaeude_baujahr_jahrzehnte.zip")
 if (nrow(hd) && fetch(DE_URL, dz, 1e6)) {
   zl <- unzip(dz, list = TRUE)$Name; cat("Zensus zip contains:", paste(zl, collapse = "; "), "\n")
-  f100 <- zl[grepl("100m", zl, ignore.case = TRUE) & grepl("\\.csv$", zl, ignore.case = TRUE)][1]; if (is.na(f100)) stop("no 100 m csv in the Zensus zip")
-  ex <- unzip(dz, files = f100, exdir = raw); l1 <- readLines(ex, n = 1, warn = FALSE); sep <- if (grepl(";", l1)) ";" else ","
-  enc <- if (validUTF8(rawToChar(readBin(ex, "raw", 2e5)))) "UTF-8-BOM" else "latin1"
-  z <- read.csv(ex, sep = sep, colClasses = "character", check.names = FALSE, fileEncoding = enc, quote = "\""); cat("Zensus 100 m columns:", paste(names(z), collapse = " | "), "\n")
-  xc <- grep("^x_mp", names(z), ignore.case = TRUE, value = TRUE)[1]; yc <- grep("^y_mp", names(z), ignore.case = TRUE, value = TRUE)[1]
   num <- function(v) suppressWarnings(as.numeric(gsub(",", ".", gsub("[^0-9,.-]", "", v))))
-  pt <- st_transform(st_as_sf(hd, coords = c("lon", "lat"), crs = 4326), 3035); xy <- st_coordinates(pt)
-  key <- paste(floor(xy[, 1] / 100) * 100 + 50, floor(xy[, 2] / 100) * 100 + 50)
-  z$key <- paste(num(z[[xc]]), num(z[[yc]])); z <- z[z$key %in% key, ]
-  # class year from the column or category label: "vor 1919" -> 1900; "1919 - 1948" -> midpoint; "2020 und später" -> 2021
+  # class year from the column or category label: "Vor1919" -> 1899; "a1919bis1949" -> midpoint; "a2016undspaeter" -> 2017
   yr <- function(lab) { n <- as.numeric(regmatches(lab, gregexpr("(1[89]|20)[0-9]{2}", lab))[[1]]); if (!length(n)) return(NA)
-    if (grepl("vor|before|bis", lab, ignore.case = TRUE) && length(n) == 1) return(n - 20); if (length(n) >= 2) return(mean(n[1:2]) + 0.5); if (grepl("sp.ter|nach|after|later", lab, ignore.case = TRUE)) return(n + 1); NA }
-  if (all(c("Anzahl") %in% names(z)) && any(grepl("auspr.*text", names(z), ignore.case = TRUE))) {   # long format
-    tc <- grep("auspr.*text", names(z), ignore.case = TRUE, value = TRUE)[1]; z$cy <- sapply(z[[tc]], yr); z$n <- num(z$Anzahl); lg <- z[is.finite(z$cy) & is.finite(z$n), c("key", "cy", "n")]
-  } else { cl <- setdiff(names(z), c(xc, yc, "key", grep("gitter|insgesamt|total|summe", names(z), ignore.case = TRUE, value = TRUE))); cy <- sapply(cl, yr); cl <- cl[is.finite(cy)]
-    cat("construction classes used (column -> year):", paste(sprintf("%s -> %s", cl, cy[cl]), collapse = "; "), "\n")
-    lg <- do.call(rbind, lapply(cl, function(k) data.frame(key = z$key, cy = cy[[k]], n = num(z[[k]]), row.names = NULL))); lg <- lg[is.finite(lg$n) & lg$n > 0, ] }
-  if (nrow(lg)) { wmed <- function(v, w) { o <- order(v); v[o][which(cumsum(w[o]) >= sum(w) / 2)[1]] }
-    agg <- do.call(rbind, lapply(split(lg, lg$key), function(g) data.frame(key = g$key[1], year = wmed(g$cy, g$n), share_pre1945_cell = round(sum(g$n[g$cy < 1945]) / sum(g$n), 2), buildings = sum(g$n))))
-    m <- merge(data.frame(location_id = hd$location_id, key = key), agg, by = "key")
-    out$de <- data.frame(location_id = m$location_id, country = "Germany", source = "Zensus 2022 100 m grid (median decade)", year = m$year, match_m = NA, share_pre1945_cell = m$share_pre1945_cell) } }
+    if (grepl("vor|before|bis", lab, ignore.case = TRUE) && length(n) == 1) return(n - 20); if (length(n) >= 2) return(mean(n[1:2]) + 0.5); if (grepl("sp(ae|.)ter|nach|after|later", lab, ignore.case = TRUE)) return(n + 1); NA }
+  wmed <- function(v, w) { o <- order(v); v[o][which(cumsum(w[o]) >= sum(w) / 2)[1]] }
+  pt <- st_transform(st_as_sf(hd, coords = c("lon", "lat"), crs = 4326), 3035); xy <- st_coordinates(pt)
+  # one grid resolution: the median decade of the buildings in the home's cell (cells with few buildings are suppressed, shown as "-")
+  grid <- function(res, tag) { fz <- zl[grepl(tag, zl, ignore.case = TRUE) & grepl("\\.csv$", zl, ignore.case = TRUE)][1]; if (is.na(fz)) return(NULL)
+    ex <- unzip(dz, files = fz, exdir = raw); l1 <- readLines(ex, n = 1, warn = FALSE); sep <- if (grepl(";", l1)) ";" else ","
+    enc <- if (validUTF8(rawToChar(readBin(ex, "raw", 2e5)))) "UTF-8-BOM" else "latin1"
+    z <- read.csv(ex, sep = sep, colClasses = "character", check.names = FALSE, fileEncoding = enc, quote = "\"")
+    xc <- grep("^x_mp", names(z), ignore.case = TRUE, value = TRUE)[1]; yc <- grep("^y_mp", names(z), ignore.case = TRUE, value = TRUE)[1]
+    key <- paste(floor(xy[, 1] / res) * res + res / 2, floor(xy[, 2] / res) * res + res / 2)
+    z$key <- paste(num(z[[xc]]), num(z[[yc]])); z <- z[z$key %in% key, ]
+    cl <- setdiff(names(z), c(xc, yc, "key", grep("gitter|insgesamt|total|summe", names(z), ignore.case = TRUE, value = TRUE))); cy <- sapply(cl, yr); cl <- cl[is.finite(cy)]
+    if (res == 100) cat("Zensus", tag, "columns:", paste(names(z), collapse = " | "), "\nconstruction classes used (column -> year):", paste(sprintf("%s -> %s", cl, cy[cl]), collapse = "; "), "\n")
+    lg <- do.call(rbind, lapply(cl, function(k) data.frame(key = z$key, cy = cy[[k]], n = num(z[[k]]), row.names = NULL))); lg <- lg[is.finite(lg$n) & lg$n > 0, ]
+    if (!nrow(lg)) return(NULL)
+    agg <- do.call(rbind, lapply(split(lg, lg$key), function(g) data.frame(key = g$key[1], year = wmed(g$cy, g$n), share_pre1945_cell = round(sum(g$n[g$cy < 1945]) / sum(g$n), 2))))
+    m <- merge(data.frame(location_id = hd$location_id, key = key), agg, by = "key"); m$source <- paste("Zensus 2022", tag, "grid (median decade)"); m }
+  g100 <- grid(100, "100m"); g1k <- grid(1000, "1km")
+  m <- rbind(g100, if (!is.null(g1k)) g1k[!g1k$location_id %in% g100$location_id, ])
+  cat("Germany: ", sum(m$source == "Zensus 2022 100m grid (median decade)"), "homes from the 100 m cell,", sum(m$source != "Zensus 2022 100m grid (median decade)"), "from the 1 km cell (100 m cell suppressed)\n")
+  if (!is.null(m) && nrow(m)) {
+    out$de <- data.frame(location_id = m$location_id, country = "Germany", source = m$source, year = m$year, match_m = NA, share_pre1945_cell = m$share_pre1945_cell) } }
 
 if (!length(out)) stop("no register data matched")
 a <- do.call(rbind, out); write.csv(a, file.path(rdir, "buildings", "home_register_age.csv"), row.names = FALSE)

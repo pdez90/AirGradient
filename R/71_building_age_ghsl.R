@@ -18,10 +18,13 @@
 suppressPackageStartupMessages(library(terra))
 root <- path.expand("~/Downloads/AirGradient"); rdir <- file.path(root, "data", "derived"); odir <- file.path(rdir, "airexchange")
 gdir <- file.path(root, "data", "raw", "ghsl"); dir.create(gdir, recursive = TRUE, showWarnings = FALSE)
-op <- options(width = 220, timeout = 7200); MIN_N <- 5; P <- 0.84; K <- 0.21
+op <- options(width = 220, timeout = 86400); MIN_N <- 5; P <- 0.84; K <- 0.21
 PRE1975 <- 1960; PRE_SENS <- c(1930, 1960, 1970); BUFFER_M <- 250
 NAME <- "GHS_AGE_1975052020_GLOBE_R2025A_54009_100_V1_0"
 URL <- paste0("https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_AGE_GLOBE_R2025A/V1-0/", NAME, ".zip")
+# resumable download with the system curl (keeps a partial file and continues it); falls back to R's downloader
+getf <- function(url, f) { if (nzchar(Sys.which("curl"))) { st <- system2("curl", c("-L", "-f", "-sS", "-C", "-", "--retry", "5", "--retry-delay", "30", "--speed-time", "300", "--speed-limit", "1000", "-o", shQuote(f), shQuote(url))); if (st != 0) stop("curl exit status ", st) }
+  else download.file(url, f, mode = "wb", quiet = TRUE, method = "libcurl") }
 md <- function(x) if (sum(is.finite(x)) >= MIN_N) signif(median(x, na.rm = TRUE), 3) else NA
 cls_year <- function(k, pre = PRE1975) ifelse(k == 1, pre, ifelse(k >= 2 & k <= 10, 1975 + 5 * (k - 2) + 2.5, NA))
 nl <- function(year, fa) exp(20.7 - 0.0107 * year - 0.0022 * fa)
@@ -29,8 +32,14 @@ nl <- function(year, fa) exp(20.7 - 0.0107 * year - 0.0022 * fa)
 # ---- 1. download and extract ----------------------------------------------------------------------------------------
 tif <- list.files(gdir, pattern = paste0(NAME, "\\.tif$"), recursive = TRUE, full.names = TRUE)[1]
 if (is.na(tif)) { zf <- file.path(gdir, paste0(NAME, ".zip"))
-  if (!file.exists(zf) || file.size(zf) < 6e8) { cat("downloading GHS-AGE (661 MB) ...\n"); ok <- try(download.file(URL, zf, mode = "wb", quiet = TRUE))
-    if (inherits(ok, "try-error") || file.size(zf) < 6e8) stop("download failed or incomplete; delete ", zf, " and run again") }
+  # the JRC server sometimes answers 503 (busy); try up to TRIES times, waiting longer each time
+  TRIES <- 12
+  for (i in seq_len(TRIES)) { if (file.exists(zf) && file.size(zf) >= 6e8) break
+    cat("downloading GHS-AGE (661 MB; resumes a partial file), attempt", i, "of", TRIES, "...\n")
+    ok <- try(getf(URL, zf), silent = TRUE)
+    if (!inherits(ok, "try-error") && file.exists(zf) && file.size(zf) >= 6e8) break
+    w <- min(60 * i, 600); cat("  server not available (", if (inherits(ok, "try-error")) trimws(as.character(ok)) else "incomplete file", "); waiting", w, "s\n"); Sys.sleep(w) }
+  if (!file.exists(zf) || file.size(zf) < 6e8) stop("GHS-AGE could not be downloaded after ", TRIES, " attempts; the JRC server may be down - try again later")
   unzip(zf, exdir = gdir); tif <- list.files(gdir, pattern = paste0(NAME, "\\.tif$"), recursive = TRUE, full.names = TRUE)[1]; if (is.na(tif)) stop("no .tif in the zip") }
 r <- rast(tif)
 

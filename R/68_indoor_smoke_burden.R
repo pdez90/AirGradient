@@ -14,7 +14,7 @@
 #      regional event.
 # Inputs : as script 67, plus purpleair_same_period/pa_hms.parquet (29)
 # Outputs: data/derived/airexchange/burden_{models,completeness,decomposition,sensitivity}.csv (aggregates)
-# Needs DBI and duckdb.
+# Needs DBI and duckdb. Optional: PA_KEEP_HOMES=<csv with location_id> PA_TAG=<suffix> restricts to those homes (script 85).
 
 suppressPackageStartupMessages({ library(DBI) })
 root <- path.expand("~/Downloads/AirGradient")
@@ -24,6 +24,8 @@ con <- dbConnect(duckdb::duckdb()); on.exit(dbDisconnect(con, shutdown = TRUE), 
 num <- function(v) { v <- suppressWarnings(as.numeric(v)); v[!is.finite(v) | v < 0] <- NA; v }
 acs <- read.csv(file.path(cdir, "acs_tracts.csv"), colClasses = c(GEOID = "character")); acs <- data.frame(GEOID = acs$GEOID, income = num(acs$B19013_001E))
 pt <- read.csv(file.path(odir, "pa_home_tract.csv"), colClasses = c(GEOID = "character"))[, c("location_id", "GEOID")]; pt <- merge(pt, acs, by = "GEOID"); pt <- pt[is.finite(pt$income), ]
+keep <- Sys.getenv("PA_KEEP_HOMES"); TAG <- Sys.getenv("PA_TAG")   # optional: restrict to listed homes (script 85) and tag the output files
+if (nzchar(keep)) { pt <- pt[pt$location_id %in% read.csv(keep)$location_id, ]; cat("Restricted to", nrow(pt), "homes listed in", keep, "\n") }
 pt$state <- substr(pt$GEOID, 1, 2); pt$county <- substr(pt$GEOID, 1, 5)
 er <- read.csv(file.path(odir, "pa2018_episode_responses.csv"), stringsAsFactors = FALSE); er$start <- as.Date(er$start); er <- merge(er, pt, by = "location_id"); er <- er[is.finite(er$response), ]
 er$l2inc <- log2(er$income / 1e5); er$lpeak <- log(er$peak); er$ldur <- log1p(er$hours_35)
@@ -61,7 +63,7 @@ f3 <- fit(st, "y", c("l2inc", "l2inc_smoke", "lpeak", "ldur"), "event")
 a3 <- if (is.null(f3)) NULL else data.frame(model = c("gradient in the 24 h before arrival (level)", "change in the gradient during smoke (hours 6-48 minus before)"), episodes = f3$n / 2, homes = f3$homes, regional_events = f3$events / 2, counties = f3$counties,
   pct_change_per_doubling_of_income = c(pc(f3$b["l2inc"], sqrt(f3$V["l2inc", "l2inc"])), pc(f3$b["l2inc_smoke"], sqrt(f3$V["l2inc_smoke", "l2inc_smoke"]))), p = signif(2 * pnorm(-abs(f3$b[c("l2inc", "l2inc_smoke")] / sqrt(diag(f3$V)[c("l2inc", "l2inc_smoke")]))), 2))
 tA <- rbind(a1, a2, a3); cat("\nA. Protection gradient per doubling of tract income (negative = more protection in higher-income tracts):\n"); print(tA, row.names = FALSE)
-write.csv(tA, file.path(odir, "burden_models.csv"), row.names = FALSE)
+write.csv(tA, file.path(odir, paste0("burden_models", TAG, ".csv")), row.names = FALSE)
 
 # ---- B. day-based indoor smoke burden -------------------------------------------------------------------------------------
 pa <- g("SELECT location_id, CAST(date AS DATE) AS date, out_pm FROM read_parquet('%s') WHERE in_pm BETWEEN -5 AND %d AND out_pm BETWEEN -5 AND %d AND month(CAST(date AS DATE)) BETWEEN 5 AND 9",
@@ -88,7 +90,7 @@ tc <- do.call(rbind, lapply(levels(h0$inc3), function(l) { z <- h0[h0$inc3 == l,
              usable_episodes = nrow(ee), usable_episodes_per_100_smoke_days = round(100 * nrow(ee) / max(1, sum(z$smoke)), 1)) }))
 cat("\nB. Monitoring completeness and smoke days by income third (warm season, homes with", MIN_WARM_DAYS, "or more observed days, including homes with no smoke):\n"); print(tc, row.names = FALSE)
 cat("\n   Indoor smoke burden, lowest income third relative to the highest, and its parts (95% intervals from resampling homes):\n"); print(tB, row.names = FALSE)
-write.csv(tc, file.path(odir, "burden_completeness.csv"), row.names = FALSE); write.csv(tB, file.path(odir, "burden_decomposition.csv"), row.names = FALSE)
+write.csv(tc, file.path(odir, paste0("burden_completeness", TAG, ".csv")), row.names = FALSE); write.csv(tB, file.path(odir, paste0("burden_decomposition", TAG, ".csv")), row.names = FALSE)
 
 # ---- C. sensitivity of the ratio ------------------------------------------------------------------------------------------
 big <- names(sort(table(w$event), decreasing = TRUE))[1]; bw <- w[w$event == big, ]; bst <- bw$state[1]; br <- range(bw$start)
@@ -103,5 +105,5 @@ sens <- list(
   "without the largest regional event" = list(h = home_days(pa[!(pa$state == bst & pa$date >= br[1] & pa$date <= br[2] + 7), ]), e = w[w$event != big, ]))
 tC <- do.call(rbind, lapply(names(sens), function(nm) { s <- sens[[nm]]; r <- tryCatch(decomp(s$h, s$e, within_state = isTRUE(s$ws)), error = function(e) rep(NA, 4))
   data.frame(version = nm, homes = nrow(s$h), episodes = nrow(s$e), burden_ratio = round(r[1], 2), smoke_days_ratio = round(r[2], 2), intensity_ratio = round(r[3], 2), protection_ratio = round(r[4], 2)) }))
-cat("\nC. Lowest-to-highest income third ratios under other choices:\n"); print(tC, row.names = FALSE); write.csv(tC, file.path(odir, "burden_sensitivity.csv"), row.names = FALSE)
+cat("\nC. Lowest-to-highest income third ratios under other choices:\n"); print(tC, row.names = FALSE); write.csv(tC, file.path(odir, paste0("burden_sensitivity", TAG, ".csv")), row.names = FALSE)
 cat("\nFiles in", odir, "\n"); options(op)

@@ -24,7 +24,7 @@ root <- path.expand("~/Downloads/AirGradient")
 rdir <- file.path(root, "data", "derived")
 odir <- file.path(rdir, "gba"); tdir <- file.path(odir, "tiles"); pdir <- file.path(odir, "per_tile"); for (p in c(odir, tdir, pdir)) dir.create(p, showWarnings = FALSE)
 op <- options(width = 230)
-MAX_TILES <- Inf        # set to Inf after a successful test run
+MAX_TILES <- 1         # set to Inf after a successful test run
 HF <- "https://huggingface.co"; REPO <- "zhu-xlab/GBA.LoD1"; ODBL <- "zhu-xlab/GBA.ODbLPolygon"
 OWN_MAX <- 30; HOOD <- 100; PAD <- 150                # own building within 30 m of the point; surroundings within 100 m; search box +-150 m
 curl <- function(args) suppressWarnings(system2("curl", args, stdout = TRUE, stderr = TRUE))
@@ -67,9 +67,11 @@ if (!any(fl$part == "outlines (OpenStreetMap and Microsoft)")) message("No OpenS
 todo <- tt[!tt$done, ]; if (is.finite(MAX_TILES)) todo <- head(todo, MAX_TILES)
 
 # ---- 2. helpers -------------------------------------------------------------------------------------------------------
-fetch <- function(repo, path, dest) { if (file.exists(dest) && file.exists(paste0(dest, ".ok"))) return(TRUE); code <- "000"
+fetch <- function(repo, path, dest, size = NA) { if (file.exists(dest) && file.exists(paste0(dest, ".ok"))) return(TRUE); code <- "000"   # size: expected bytes; a shorter file is a cut-off download
   for (try in 1:4) { code <- tail(curl(c("-sSL", "-C", "-", "--retry", "3", "--max-time", "7200", "-w", shQuote("%{http_code}"), "-o", shQuote(dest), shQuote(sprintf("%s/datasets/%s/resolve/main/%s", HF, repo, path)))), 1)
-    if (code %in% c("200", "206", "416")) { file.create(paste0(dest, ".ok")); return(TRUE) }; Sys.sleep(20 * try) }
+    full <- is.na(size) || (file.exists(dest) && file.size(dest) >= size)
+    if (code %in% c("200", "206", "416") && full) { file.create(paste0(dest, ".ok")); return(TRUE) }
+    if (code == "416" && !full) unlink(dest); Sys.sleep(20 * try) }
   message("  download failed for ", basename(path), " (HTTP ", code, "); run again later to resume"); FALSE }
 to_fgb <- function(src, fgb) { if (file.exists(fgb)) return(TRUE)                       # an indexed copy, so each home's neighbourhood can be read quickly
   ok <- tryCatch({ sf::gdal_utils("vectortranslate", src, fgb, options = c("-f", "FlatGeobuf", "-nlt", "PROMOTE_TO_MULTI", "-skipfailures", "-mapFieldType", "Integer=String,Integer64=String,Real=String"),
@@ -93,10 +95,10 @@ for (ti in seq_len(nrow(todo))) { tile <- todo$tile[ti]; hh <- h[h$tile == tile,
   cat(sprintf("tile %d of %d: %s (%d homes, %.1f GB to download) ...\n", ti, nrow(todo), tile, nrow(hh), todo$mb[ti] / 1024))
   outl <- ff[ff$part != "heights", ]; fgbs <- character(0); bad <- FALSE
   for (k in seq_len(nrow(outl))) { src <- file.path(tdir, paste0(tile, ".outline", k, ".geojson")); fgb <- sub("geojson$", "fgb", src)
-    if (!file.exists(fgb)) { if (!fetch(outl$repo[k], outl$path[k], src)) { bad <- TRUE; break }; if (!to_fgb(src, fgb)) { bad <- TRUE; break }; unlink(c(src, paste0(src, ".ok"))) }
+    if (!file.exists(fgb)) { if (!fetch(outl$repo[k], outl$path[k], src, outl$size[k])) { bad <- TRUE; break }; if (!to_fgb(src, fgb)) { bad <- TRUE; break }; unlink(c(src, paste0(src, ".ok"))) }
     fgbs <- c(fgbs, fgb) }
   jf <- file.path(tdir, paste0(tile, ".json")); hp <- ff[ff$part == "heights", ]
-  if (bad || !fetch(REPO, hp$path[1], jf)) next
+  if (bad || !fetch(REPO, hp$path[1], jf, hp$size[1])) next
   if (ti == 1) for (f in fgbs) { g1 <- st_read(f, query = sprintf("SELECT * FROM \"%s\" LIMIT 1", st_layers(f)$name[1]), quiet = TRUE)
     cat("  outline file fields:", paste(setdiff(names(g1), attr(g1, "sf_column")), collapse = ", "), "| example key:", paste0(g1$source, g1$id, g1$region), "| coordinate system:", st_crs(g1)$input, "\n") }
   nb <- lapply(seq_len(nrow(hh)), function(i) { r <- do.call(rbind, lapply(fgbs, near, lat = hh$lat[i], lon = hh$lon[i])); if (is.null(r)) NULL else cbind(location_id = hh$location_id[i], r) })

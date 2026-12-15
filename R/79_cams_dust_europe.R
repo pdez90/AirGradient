@@ -19,7 +19,7 @@ root <- path.expand("~/Downloads/AirGradient")
 rdir <- file.path(root, "data", "derived")
 odir <- file.path(rdir, "cams"); mdir <- file.path(odir, "per_month_dust"); for (p in c(odir, mdir)) dir.create(p, showWarnings = FALSE)
 op <- options(width = 220)
-MAX_MONTHS <- 1        # set to Inf after a successful test run
+MAX_MONTHS <- Inf      # set to Inf after a successful test run
 VARIABLE <- "dust"     # the CAMS name of the field; if the first month fails with an invalid request, see the message
 PYTHON <- NULL         # the Python that has cdsapi; found automatically below, or give its full path here
 ADS <- "https://ads.atmosphere.copernicus.eu/api"

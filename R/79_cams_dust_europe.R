@@ -87,7 +87,8 @@ for (m in todo) {
   ex <- file.path(odir, paste0("unzipdust_", m)); unlink(ex, recursive = TRUE)
   fl <- tryCatch(unzip(dl$file, exdir = ex), warning = function(w) character(0), error = function(e) character(0))
   if (!length(fl)) { file.copy(dl$file, file.path(odir, paste0("rawdust_", m, ".nc")), overwrite = TRUE); fl <- file.path(odir, paste0("rawdust_", m, ".nc")) }      # not a zip: a single NetCDF file
-  fl <- fl[grepl("\\.nc$", fl)]; g <- do.call(rbind, lapply(fl, function(f) { x <- read_nc(f, m); x <- merge(attr(x, "cells"), x, by = "cell"); x }))
+  fl <- fl[grepl("\\.nc$", fl)]; g <- tryCatch(do.call(rbind, lapply(fl, function(f) { x <- read_nc(f, m); x <- merge(attr(x, "cells"), x, by = "cell"); x })), error = function(e) NULL)
+  if (is.null(g)) { message("  ", m, ": the downloaded file could not be read (often a cut-off download); it is skipped - run the script again to retry this month"); unlink(c(dl$file, fl)); unlink(ex, recursive = TRUE); next }
   g$date <- as.Date(g$time + 3600 * round(g$lon / 15))                                    # local solar day
   a <- aggregate(wf ~ location_id + date, g, function(v) c(mean = mean(v), max = max(v), n = length(v))); a <- data.frame(a[, 1:2], a$wf)
   a <- a[a$n >= 18, ]; names(a)[3:5] <- c("dust_mean", "dust_max", "hours"); a$source <- dl$source

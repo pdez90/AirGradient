@@ -1,0 +1,49 @@
+"area","range","method","units","benchmark_median","method_median","bias","mae","rmse"
+"Europe","all ranges","A. regional constant",731,0.354,0.354,-0.049,0.244,0.306
+"Europe","all ranges","B. building model",731,0.354,0.248,-0.14,0.285,0.367
+"Europe","all ranges","C. regional, by season",731,0.354,0.52,0.038,0.216,0.274
+"Europe","all ranges","D. regional, by temperature range",731,0.354,0.315,-0.001,0.204,0.27
+"Europe","all ranges","E. home's own constant",719,0.347,0.295,-0.042,0.172,0.255
+"Europe","all ranges","F. home's own, by temperature range",722,0.346,0.361,0.014,0.138,0.213
+"Europe","below 10","A. regional constant",162,0.179,0.354,0.146,0.195,0.227
+"Europe","below 10","B. building model",162,0.179,0.308,0.119,0.189,0.228
+"Europe","below 10","C. regional, by season",162,0.179,0.214,0.012,0.135,0.176
+"Europe","below 10","D. regional, by temperature range",162,0.179,0.179,-0.026,0.131,0.176
+"Europe","below 10","E. home's own constant",160,0.179,0.239,0.056,0.093,0.149
+"Europe","below 10","F. home's own, by temperature range",161,0.176,0.182,0.012,0.093,0.136
+"Europe","10-20","A. regional constant",280,0.294,0.354,0.006,0.212,0.276
+"Europe","10-20","B. building model",280,0.294,0.25,-0.08,0.233,0.308
+"Europe","10-20","C. regional, by season",280,0.294,0.485,0.122,0.236,0.293
+"Europe","10-20","D. regional, by temperature range",280,0.294,0.308,-0.038,0.208,0.278
+"Europe","10-20","E. home's own constant",276,0.294,0.315,0.026,0.142,0.226
+"Europe","10-20","F. home's own, by temperature range",276,0.294,0.315,0.024,0.153,0.248
+"Europe","20 or more","A. regional constant",289,0.576,0.354,-0.211,0.302,0.366
+"Europe","20 or more","B. building model",289,0.576,0.201,-0.344,0.389,0.469
+"Europe","20 or more","C. regional, by season",289,0.576,0.541,-0.028,0.241,0.299
+"Europe","20 or more","D. regional, by temperature range",289,0.576,0.61,0.049,0.24,0.303
+"Europe","20 or more","E. home's own constant",283,0.575,0.339,-0.164,0.245,0.32
+"Europe","20 or more","F. home's own, by temperature range",285,0.574,0.595,0.006,0.149,0.212
+"United States","all ranges","A. regional constant",1508,0.153,0.164,-0.085,0.209,0.304
+"United States","all ranges","B. building model",1508,0.153,0.244,0.004,0.243,0.315
+"United States","all ranges","C. regional, by season",1508,0.153,0.166,-0.101,0.206,0.305
+"United States","all ranges","D. regional, by temperature range",1508,0.153,0.163,-0.097,0.205,0.303
+"United States","all ranges","E. home's own constant",1489,0.152,0.157,-0.021,0.154,0.237
+"United States","all ranges","F. home's own, by temperature range",1494,0.152,0.146,-0.012,0.148,0.235
+"United States","below 10","A. regional constant",213,0.058,0.164,0.041,0.153,0.198
+"United States","below 10","B. building model",213,0.058,0.346,0.225,0.268,0.308
+"United States","below 10","C. regional, by season",213,0.058,0.092,-0.032,0.129,0.196
+"United States","below 10","D. regional, by temperature range",213,0.058,0.07,-0.054,0.126,0.201
+"United States","below 10","E. home's own constant",213,0.058,0.118,0.056,0.126,0.192
+"United States","below 10","F. home's own, by temperature range",213,0.058,0.068,-0.009,0.104,0.191
+"United States","10-20","A. regional constant",449,0.207,0.164,-0.143,0.251,0.361
+"United States","10-20","B. building model",449,0.207,0.259,-0.044,0.26,0.342
+"United States","10-20","C. regional, by season",449,0.207,0.15,-0.165,0.251,0.366
+"United States","10-20","D. regional, by temperature range",449,0.207,0.186,-0.128,0.25,0.356
+"United States","10-20","E. home's own constant",443,0.205,0.162,-0.066,0.191,0.287
+"United States","10-20","F. home's own, by temperature range",444,0.206,0.18,-0.033,0.182,0.284
+"United States","20 or more","A. regional constant",846,0.166,0.164,-0.087,0.201,0.292
+"United States","20 or more","B. building model",846,0.166,0.215,-0.026,0.228,0.302
+"United States","20 or more","C. regional, by season",846,0.166,0.171,-0.084,0.201,0.291
+"United States","20 or more","D. regional, by temperature range",846,0.166,0.16,-0.091,0.202,0.293
+"United States","20 or more","E. home's own constant",833,0.165,0.162,-0.016,0.141,0.217
+"United States","20 or more","F. home's own, by temperature range",837,0.165,0.163,-0.001,0.14,0.215

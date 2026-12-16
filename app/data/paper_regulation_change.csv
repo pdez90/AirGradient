@@ -1,0 +1,25 @@
+"area","estimator","group","homes_below_10","median_below_10","median_10_20","median_20_or_more","homes_both","change_below_10_to_20_or_more","pct_homes_rising"
+"Europe","EPA-corrected, all homes","all",165,0.196,0.301,0.581,165,"+0.329 (0.294 to 0.364)",93
+"United States","EPA-corrected, all homes","all",229,0.063,0.218,0.174,229,"+0.076 (0.044 to 0.107)",75
+"Europe","EPA-corrected, all homes","held (below 0.2)",30,0.107,0.257,0.416,30,"+0.276 (0.194 to 0.359)",90
+"United States","EPA-corrected, all homes","held (below 0.2)",152,0.056,0.202,0.132,152,"+0.037 (-0.002 to 0.077)",70
+"Europe","EPA-corrected, all homes","partly (0.2-0.4)",64,0.208,0.301,0.593,64,"+0.329 (0.271 to 0.387)",95
+"United States","EPA-corrected, all homes","partly (0.2-0.4)",56,0.064,0.234,0.238,56,"+0.114 (0.055 to 0.172)",82
+"Europe","EPA-corrected, all homes","follows outdoor (0.4 or more)",71,0.21,0.345,0.65,71,"+0.351 (0.298 to 0.404)",93
+"United States","EPA-corrected, all homes","follows outdoor (0.4 or more)",21,0.084,0.336,0.433,21,"+0.251 (0.151 to 0.352)",90
+"Europe","PM0.3 counts, common sample","all",149,0.235,0.295,0.517,144,"+0.258 (0.215 to 0.302)",84
+"United States","PM0.3 counts, common sample","all",205,0.102,0.129,0.132,203,"+0.022 (-0.003 to 0.047)",58
+"Europe","PM0.3 counts, common sample","held (below 0.2)",28,0.174,0.251,0.506,28,"+0.225 (0.123 to 0.328)",79
+"United States","PM0.3 counts, common sample","held (below 0.2)",131,0.099,0.114,0.109,130,"+0.013 (-0.018 to 0.043)",55
+"Europe","PM0.3 counts, common sample","partly (0.2-0.4)",58,0.268,0.283,0.459,56,"+0.260 (0.192 to 0.328)",86
+"United States","PM0.3 counts, common sample","partly (0.2-0.4)",52,0.102,0.129,0.147,51,"+0.044 (-0.004 to 0.092)",63
+"Europe","PM0.3 counts, common sample","follows outdoor (0.4 or more)",63,0.277,0.333,0.621,60,"+0.272 (0.200 to 0.344)",85
+"United States","PM0.3 counts, common sample","follows outdoor (0.4 or more)",22,0.115,0.163,0.199,22,"+0.024 (-0.080 to 0.128)",59
+"Europe","raw, common sample","all",149,0.26,0.295,0.635,148,"+0.329 (0.290 to 0.368)",93
+"United States","raw, common sample","all",205,0.058,0.13,0.157,205,"+0.111 (0.080 to 0.143)",80
+"Europe","raw, common sample","held (below 0.2)",28,0.143,0.212,0.413,28,"+0.236 (0.120 to 0.352)",86
+"United States","raw, common sample","held (below 0.2)",132,0.054,0.119,0.127,132,"+0.085 (0.047 to 0.124)",78
+"Europe","raw, common sample","partly (0.2-0.4)",58,0.276,0.29,0.629,58,"+0.327 (0.272 to 0.382)",91
+"United States","raw, common sample","partly (0.2-0.4)",53,0.052,0.143,0.223,53,"+0.144 (0.086 to 0.202)",87
+"Europe","raw, common sample","follows outdoor (0.4 or more)",63,0.254,0.346,0.668,62,"+0.374 (0.316 to 0.432)",97
+"United States","raw, common sample","follows outdoor (0.4 or more)",20,0.093,0.184,0.365,20,"+0.195 (0.063 to 0.326)",80

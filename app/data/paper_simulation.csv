@@ -1,0 +1,9 @@
+"estimator","indoor_sensor","scenarios","europe_min","europe_max","us_min","us_max","diff_min","diff_max"
+"censored (Tobit)","less affected",16,-0.204,0.113,-0.035,0.094,-0.298,0.148
+"EPA-corrected","less affected",16,-0.192,0.005,-0.031,0.129,-0.321,0.036
+"raw","less affected",16,-0.205,-0.01,-0.029,0.117,-0.322,0.011
+"raw, outdoor raw 10 or more","less affected",16,-0.277,-0.006,-0.047,0.152,-0.429,0.03
+"censored (Tobit)","more affected",30,-0.27,-0.022,-0.032,0.1,-0.33,-0.011
+"EPA-corrected","more affected",32,-0.277,-0.008,-0.022,0.172,-0.449,0.014
+"raw","more affected",32,-0.297,-0.014,-0.023,0.164,-0.461,-0.004
+"raw, outdoor raw 10 or more","more affected",32,-0.343,0.029,-0.089,0.168,-0.511,0.115

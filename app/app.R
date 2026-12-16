@@ -3,7 +3,8 @@
 # Summary results from the AirGradient network (2019-2026)
 #
 # Shiny app for Posit Connect Cloud. It shows only aggregated results written by
-# R/28_export_app_data.R (data/*.csv): no raw data, no monitor locations, IDs or names.
+# R/28_export_app_data.R and R/102_export_app_infiltration.R (data/*.csv): no raw data, no monitor
+# locations, IDs or names.
 # Run locally:  shiny::runApp("app")
 # =============================================================================
 
@@ -121,6 +122,39 @@ ci <- function(r, model, term, ...) { e <- SM(r, model, term, ...); se <- SM(r, 
   paste0(fmt(e - 1.96 * se), " to ", fmt(e + 1.96 * se)) }
 sgn <- function(x, d = 2) paste0(ifelse(x >= 0, "+", "−"), fmt(abs(x), d))
 
+# ---- infiltration paper (files written by R/102_export_app_infiltration.R) -------------------------
+has_paper <- all(c("paper_floor_reference", "paper_floor_homes", "paper_floor_treatments", "paper_model_air_exchange",
+                   "paper_temperature_change", "paper_within_month", "paper_simulation", "paper_regulation",
+                   "paper_regulation_change", "paper_regulation_error", "paper_method_error") %in% names(D))
+paper_missing <- card(card_header("Results not exported yet"),
+  p("Run R/102_export_app_infiltration.R to write the summary tables for this page to app/data."))
+est1 <- function(x) as.numeric(sub(" .*", "", sub("^\\+", "", x)))   # leading estimate of "+0.329 (0.294 to 0.364)"
+if (has_paper) {
+  pfr <- D$paper_floor_reference; pfh <- D$paper_floor_homes; pft <- D$paper_floor_treatments
+  pma <- D$paper_model_air_exchange; ptc <- D$paper_temperature_change; pwm <- D$paper_within_month
+  psim <- D$paper_simulation; prg <- D$paper_regulation; prc <- D$paper_regulation_change
+  pre <- D$paper_regulation_error; pme <- D$paper_method_error
+  FH <- function(r, s, col) pfh[[col]][pfh$region == r & pfh$season == s]
+  FR <- function(band, col) pfr[[col]][pfr$reference_ugm3 == band]
+  ptc$change <- est1(ptc$change_below_10_to_20_or_more)
+  ptc_eu <- ptc[ptc$area == "Europe", ]; ptc_us <- ptc[ptc$area == "United States", ]
+  mass <- function(x) x[!grepl("PM0.3", x$estimator), ]   # the floor and the simulation concern mass readings
+  obs_eu <- range(ptc_eu$change); obs_us <- range(mass(ptc_us)$change)
+  us_count <- ptc_us$change[grepl("PM0.3", ptc_us$estimator)]
+  gap <- range(est1(ptc_eu$europe_minus_us_change), na.rm = TRUE)
+  TC <- function(a, e, col) ptc[[col]][ptc$area == a & ptc$estimator == e]
+  sim_main <- psim[psim$estimator != "censored (Tobit)", ]; sim_tob <- psim[psim$estimator == "censored (Tobit)", ]
+  MA <- function(r, col) pma[[col]][pma$region == r]
+  ME <- function(a, rg, m, col = "mae") pme[[col]][pme$area == a & pme$range == rg & startsWith(pme$method, m)]
+  red <- function(a, rg) round(100 * (1 - ME(a, rg, "D.") / ME(a, rg, "B.")))
+  RG <- function(a, col) prg[[col]][prg$area == a]
+  RC <- function(a, g, e = "EPA-corrected, all homes") est1(prc$change_below_10_to_20_or_more[prc$area == a & prc$group == g & prc$estimator == e])
+  RE <- function(a, cl, col) pre[[col]][pre$area == a & pre$days == "20 or more" & startsWith(pre$class, cl)]
+  WM <- function(a, m, mo = "all months") pwm$per_home_change_in_slope_per_10C[pwm$area == a & pwm$measure == m & pwm$months == mo]
+  tr_cold <- range(pft$cold_median[pft$region == "North America" & !grepl("60% or more|25-60%", pft$approach)])
+  s2 <- function(x) sgn(x, 2)
+}
+
 # ---- UI -----------------------------------------------------------------------------------------
 ui <- page_navbar(
   title = "AirGradient indoor air study",
@@ -139,6 +173,15 @@ ui <- page_navbar(
       value_box("Winter night-time CO2", paste0(fmt(H("Europe", "cold_co2_night"), 0), " vs ",
                                                 fmt(H("North America", "cold_co2_night"), 0), " ppm"),
                 "median home, Europe vs North America", theme = "secondary")),
+    if (has_paper) card(class = "takeaways", card_header("Latest results: infiltration and outdoor temperature"),
+      p("The most recent analysis asks whether the share of outdoor PM2.5 that reaches indoors changes with outdoor temperature.",
+        "In European homes it rose by ", fmt(obs_eu[1]), " to ", fmt(obs_eu[2]), " between days below 10 °C and days at 20 °C or more,",
+        "under every way of estimating it. In U.S. homes the rise was small (", fmt(obs_us[1]), " to ", fmt(obs_us[2]), " from mass readings) and no larger than",
+        "the sensors alone could produce. A building model that is widely used in exposure studies predicted a fall in both regions."),
+      p("The same analysis found that these sensors often read near zero in clean air, which lowers estimated infiltration.",
+        "Levels of infiltration elsewhere on this site, which use EPA-corrected readings, are therefore uncertain, and differences",
+        "between seasons, temperatures and regions are more reliable than the levels themselves. See the Sensor floor and",
+        "Infiltration & temperature pages.")),
     card(card_header("What this site shows"),
       p("AirGradient makes open-source air monitors that measure fine particles (PM2.5), carbon dioxide (CO2), temperature,",
         "humidity and NOx and VOC indices, and many owners share their data publicly. This site summarises a study of the whole",
@@ -178,6 +221,8 @@ ui <- page_navbar(
         tags$li(tags$b("Wildfire smoke: "), "how much smoke gets into homes, and how homes in different regions respond."),
         tags$li(tags$b("Heating season & heatwaves: "), "how well homes are ventilated in winter, how much outdoor air gets in across the seasons, and how hot homes get in heatwaves."),
         tags$li(tags$b("Smoke + heat: "), "what happens indoors when wildfire smoke and a heatwave arrive together."),
+        tags$li(tags$b("Sensor floor: "), "how often the sensors read near zero in clean air, and what that does to infiltration estimates."),
+        tags$li(tags$b("Infiltration & temperature: "), "how infiltration changes with outdoor temperature, and whether a building model predicts it."),
         tags$li(tags$b("Comparisons: "), "how these homes compare with PurpleAir homes from the same years, with other published studies and with their neighbourhoods."))),
     card(card_header("Privacy"),
       p("Only aggregated results are shown. The site contains no raw measurements and no monitor locations, IDs or names.",
@@ -657,6 +702,104 @@ ui <- page_navbar(
       note("Interactions are centred at 10 µg/m³ and 25 °C. Standard errors are clustered by home."))
   ),
 
+  # ---------------------------------------------------------------------------- Sensor floor
+  nav_panel("Sensor floor",
+    question("Can these sensors read clean air, and what does that mean for estimates of how much outdoor",
+             "particulate matter pollution gets indoors?"),
+    if (!has_paper) paper_missing else tagList(
+    takeaways(
+      paste0("Raw indoor readings were under 1 µg/m³ on ", pct(FH("North America", "cold", "pct_nights_indoor_under_1")),
+             " of North American nights in the cold season and ", pct(FH("Europe", "cold", "pct_nights_indoor_under_1")),
+             " of European nights. Many of these nights had polluted outdoor air: with outdoor PM2.5 of 10 µg/m³ or more, the shares were ",
+             pct(FH("North America", "cold", "pct_nights_under_1_when_outdoor_10_or_more")), " and ",
+             pct(FH("Europe", "cold", "pct_nights_under_1_when_outdoor_10_or_more")), "."),
+      paste0("Much of this floor comes from the instrument. Outdoor AirGradient sensors beside U.S. regulatory monitors (",
+             max(pfr$sensors), " sensors, ", fmt(sum(pfr$hours), 0), " paired hours) read under 1 µg/m³ on ",
+             pct(FR("3-5", "pct_raw_under_1")), " of hours when the monitor measured 3–5 µg/m³ and on ",
+             pct(FR("5-7.5", "pct_raw_under_1")), " of hours at 5–7.5 µg/m³."),
+      "The low readings follow a change in the factory calibration of the Plantower sensor around 2022–2023. The EPA correction adds a positive intercept, so corrected values hide raw zeros, and earlier results on this site that use corrected values did not detect the floor.",
+      paste0("A sensor that cannot read below about 1 µg/m³ flattens the relationship between indoor and outdoor PM2.5, so infiltration appears lower than it is. Depending on how low readings were treated, North American cold-season infiltration ranged from ",
+             fmt(tr_cold[1]), " to ", fmt(tr_cold[2]), "."),
+      "We are therefore more confident in the direction of differences between seasons, temperatures and regions than in the level of infiltration in any one home. Infiltration levels on the Heating season and Comparisons pages should be read with this in mind."),
+    how(
+      step("Comparison with regulatory monitors",
+        p("Outdoor AirGradient sensors within 1 km of a U.S. regulatory PM2.5 monitor were compared hour by hour with that monitor.",
+          "For each band of the regulatory concentration we report the share of hours in which the raw sensor read exactly 0 or under 1 µg/m³.",
+          "Sensors registered as outdoor that carry indoor hardware were excluded.")),
+      step("Treatments of low readings",
+        p("Night-time infiltration is the slope of indoor on outdoor PM2.5 within a home and season. We recalculated it with raw readings on all nights,",
+          "on nights with higher outdoor concentrations, in homes that were rarely at the floor, and with a censored (Tobit) regression that treats",
+          "raw readings under 1 µg/m³ as unobserved low values. The censored regression assumes that every reading under 1 is censored, so it is a",
+          "sensitivity analysis and not a reference value."))),
+    layout_columns(col_widths = c(6, 6),
+      card_plot("Outdoor sensors beside regulatory monitors: share of hours under 1 µg/m³", "p_floor_ref", height = "380px",
+        reads("when the regulatory monitor measured only a few µg/m³, the sensors often reported almost nothing. Above about 7.5 µg/m³ the floor nearly disappears.")),
+      card_table("Raw indoor night-time readings by region and season", "t_floor_homes",
+        note("Cold season is November to March and warm season is May to September. Homes are counted in each season in which they have data."))),
+    card_plot("Night-time infiltration under each treatment of low readings", "p_floor_treat", height = "430px",
+      reads("the level of infiltration depends strongly on the treatment, most of all in North America, whereas the warm season is higher than the cold season under every treatment.")),
+    card_table("Night-time infiltration by treatment", "t_floor_treat",
+      note("Medians across homes. The change is the mean within-home difference between the warm and cold seasons, with a 95% confidence interval.")))
+  ),
+
+  # ---------------------------------------------------------------------------- Infiltration and temperature
+  nav_panel("Infiltration & temperature",
+    question("Does the share of outdoor particulate matter pollution that reaches indoors change with outdoor temperature,",
+             "and can a building model that is widely used in exposure studies predict it?"),
+    if (!has_paper) paper_missing else tagList(
+    takeaways(
+      paste0("In European homes, infiltration rose with outdoor temperature. Between days below 10 °C and days at 20 °C or more it rose by ",
+             fmt(obs_eu[1]), " to ", fmt(obs_eu[2]), " under ", nrow(ptc_eu), " ways of estimating it, including one based on particle counts that the sensor floor does not affect. ",
+             "The rise also appeared among days of the same home and calendar month, at ", sub(" \\(", " per 10 °C (95% CI ", WM("Europe", "EPA-corrected PM2.5")), "."),
+      paste0("The sensors themselves can create an apparent temperature effect. In a simulation with infiltration held constant, the sensor floor changed apparent European infiltration by ",
+             s2(min(sim_main$europe_min)), " to ", s2(max(sim_main$europe_max)), ", so it cannot produce the European rise. In the United States it produced up to ",
+             s2(max(sim_main$us_max)), ", as large as the rise in mass-based estimates there (", fmt(obs_us[1]), " to ", fmt(obs_us[2]), "), and the estimate from particle counts barely changed (", s2(us_count), "). The U.S. rise may therefore be partly or wholly instrumental."),
+      paste0("The building model did not predict air exchange in occupied homes. It predicted ", fmt(MA("North America", "predicted_aer")), " air changes per hour in North America and ",
+             fmt(MA("Europe", "predicted_aer")), " in Europe in the cold season, against ", fmt(MA("North America", "measured_aer_co2")), " and ", fmt(MA("Europe", "measured_aer_co2")),
+             " from CO2 decay, and it did not rank homes (rank correlation ", s2(MA("North America", "spearman")), " and ", s2(MA("Europe", "spearman")),
+             "). The model describes leakage through the building envelope, whereas CO2 decay reflects all air exchange in an occupied home, including open windows."),
+      paste0("The model's error depended on how homes regulate indoor temperature. ", pct(RG("United States", "pct_held")), " of U.S. homes and ", pct(RG("Europe", "pct_held")),
+             " of European homes held a steady indoor temperature on warm days. Where indoor temperature followed outdoor temperature, the model under-predicted infiltration at 20 °C or more by ",
+             fmt(abs(est1(RE("United States", "follows", "bias")))), " in the United States and ", fmt(abs(est1(RE("Europe", "follows", "bias")))), " in Europe."),
+      paste0("Regional infiltration factors that vary with temperature, taken from other homes, reduced the error of the building model by ", red("Europe", "20 or more"),
+             "% on European days at 20 °C or more. In the United States the gain was ", red("United States", "20 or more"), "% on such days, and we are cautious about recommending temperature-specific factors there."),
+      "Open windows in warm weather are a plausible explanation, but these data do not show it directly. The practical point is that ways of keeping homes cool should take outdoor air quality into account."),
+    how(
+      step("Infiltration per home and temperature range",
+        p("For each home we fitted the slope of daily indoor on daily outdoor PM2.5 separately on days below 10 °C, at 10–20 °C and at 20 °C or more,"),
+        eq("C<sub>in</sub> = F<sub>inf</sub> · C<sub>out</sub> + S"),
+        p("where F", tags$sub("inf"), " is the infiltration factor and S is the contribution of indoor sources. Each home is compared with itself, and every home has equal weight.",
+          "The estimators differ in the PM2.5 values used (EPA-corrected, raw, or PM0.3 particle counts) and in the treatment of low readings.")),
+      step("Simulation with constant infiltration",
+        p("We characterised how each group of sensors responds beside regulatory monitors, then passed each home's observed outdoor concentrations through that response with a fixed true",
+          "infiltration factor of 0.1 to 0.7. Any change in the estimated factor between temperature ranges then comes from the sensors and the outdoor concentrations alone.")),
+      step("Building model and CO2-derived air exchange",
+        p("The building model predicts air exchange from construction year, floor area, building height, indoor and outdoor temperature, wind and shelter, and converts it to an infiltration factor:"),
+        eq("F<sub>inf</sub> = P · a / (a + k)"),
+        p("with penetration P = 0.84 and particle loss rate k = 0.21 per hour. Measured air exchange comes from the decay of indoor CO2 after occupants leave or go to sleep. Its split-half reliability was ",
+          fmt(pma$co2_reliability[1]), " in ", pma$co2_reliability_homes[1], " homes, which describes repeatability and not accuracy.")),
+      step("Comparing ways of assigning infiltration",
+        p("Six ways of assigning an infiltration factor to each home and day were compared with the factor estimated from the home's own held-out weeks.",
+          "Regional values were always taken from other homes."))),
+    layout_columns(col_widths = c(7, 5),
+      card(full_screen = TRUE, card_header("Infiltration by outdoor temperature"),
+        selectInput("temp_est", NULL, choices = unique(ptc$estimator), selected = "raw", width = "100%"),
+        plotOutput("p_temp", height = "360px"),
+        reads("European homes let in much more outdoor PM2.5 on warm days than on cold days. U.S. homes changed little.")),
+      card_plot("Simulated change with constant infiltration, against the observed change", "p_sim", height = "430px",
+        reads("blue bars show the range that the sensors alone produced when infiltration was held constant, and orange bands show the range of observed changes in mass-based estimates. The European band lies above every bar, and the U.S. band overlaps them."))),
+    card_table("Change in infiltration between days below 10 °C and days at 20 °C or more", "t_temp",
+      note("Medians across homes and mean within-home change with a 95% confidence interval. The building model predicted a fall in both regions.")),
+    layout_columns(col_widths = c(6, 6),
+      card_plot("Error of each way of assigning infiltration", "p_method", height = "430px",
+        reads("the building model had the largest error on warm European days. A regional value by temperature range came closest among methods that do not use the home's own sensors.")),
+      card_table("Building model at 20 °C or more, by indoor temperature regulation", "t_reg",
+        note("Bias is the modelled minus the sensor-derived infiltration factor. Classes are defined by the slope of daily indoor on daily outdoor temperature at 20 °C or more: held (below 0.2), partly (0.2–0.4) and follows outdoor (0.4 or more)."))),
+    card_table("Change in infiltration per 10 °C among days of the same home and calendar month", "t_wm",
+      note("Mean of home-level coefficients with a 95% confidence interval, with humidity terms included.")),
+    note("The owners of these monitors chose to buy them, and no infiltration factor here was verified against tracer-gas or filter measurements."))
+  ),
+
   # ---------------------------------------------------------------------------- Comparisons
   nav_panel("Comparisons",
     question("Are the AirGradient homes like the homes in other published studies, and does a home’s neighbourhood",
@@ -1099,6 +1242,81 @@ server <- function(input, output, session) {
                   "Particle loss rate (/h)", "on smoke days", "% indoor peaks with NOx-index rise", "Indoor-generated PM2.5")
     dt(x)
   })
+
+  # sensor floor and infiltration by temperature (infiltration paper)
+  if (has_paper) {
+    band_lab <- function(b) factor(b, levels = pfr$reference_ugm3)
+    output$p_floor_ref <- renderPlot({
+      l <- rbind(data.frame(band = band_lab(pfr$reference_ugm3), what = "Under 1 µg/m³", pct = pfr$pct_raw_under_1),
+                 data.frame(band = band_lab(pfr$reference_ugm3), what = "Exactly 0", pct = pfr$pct_raw_exactly_0))
+      ggplot(l, aes(band, pct, color = what, group = what)) + geom_line(linewidth = 1) + geom_point(size = 3) +
+        scale_color_manual(values = two, breaks = c("Under 1 µg/m³", "Exactly 0")) + scale_y_continuous(limits = c(0, NA)) +
+        labs(x = "Regulatory monitor PM2.5 (µg/m³)", y = "% of hours, raw sensor reading") + theme_ag()
+    })
+    output$t_floor_homes <- renderDT({
+      x <- pfh[order(pfh$region, pfh$season), c("region", "season", "homes", "outdoor_raw_median", "indoor_raw_median", "pct_nights_indoor_exactly_0",
+                   "pct_nights_indoor_under_1", "pct_nights_under_1_when_outdoor_10_or_more", "pct_homes_over_half_nights_under_1")]
+      names(x) <- c("Region", "Season", "Homes", "Median outdoor (µg/m³)", "Median indoor (µg/m³)", "% nights exactly 0", "% nights under 1",
+                    "% under 1 when outdoor ≥ 10", "% homes under 1 on over half of nights"); dt(x, 1)
+    })
+    treat_lab <- function(a) { a <- sub(" \\(as script 80, raw\\)", "", a); a <- sub(", all nights$", "", a); paste0(toupper(substr(a, 1, 1)), substring(a, 2)) }
+    output$p_floor_treat <- renderPlot({
+      l <- rbind(data.frame(a = treat_lab(pft$approach), region = pft$region, season = "Cold season", v = pft$cold_median),
+                 data.frame(a = treat_lab(pft$approach), region = pft$region, season = "Warm season", v = pft$warm_median))
+      l$a <- factor(l$a, levels = rev(unique(treat_lab(pft$approach))))
+      ggplot(l, aes(v, a, color = season)) + geom_line(aes(group = a), color = grid, linewidth = 1.2) + geom_point(size = 3.5) +
+        facet_wrap(~region) + scale_color_manual(values = two) + scale_x_continuous(limits = c(0, NA)) +
+        labs(x = "Night-time infiltration factor (median home)", y = NULL) + theme_ag()
+    })
+    output$t_floor_treat <- renderDT({
+      x <- pft; x$approach <- treat_lab(x$approach)
+      names(x) <- c("Treatment", "Region", "Homes, cold", "Cold median", "Homes, warm", "Warm median", "Homes in both", "Warm minus cold (95% CI)", "% homes rising"); dt(x)
+    })
+    output$p_temp <- renderPlot({
+      x <- ptc[ptc$estimator == input$temp_est, ]
+      rgs <- c("Below 10 °C", "10–20 °C", "20 °C or more")
+      l <- do.call(rbind, lapply(seq_len(nrow(x)), function(i) data.frame(area = x$area[i], range = factor(rgs, levels = rgs),
+             v = c(x$median_below_10[i], x$median_10_20[i], x$median_20_or_more[i]))))
+      ggplot(l, aes(range, v, color = area, group = area)) + geom_line(linewidth = 1) + geom_point(size = 3.5) +
+        geom_text(data = l[l$range == rgs[3], ], aes(label = area), hjust = -0.15, size = 4.5, show.legend = FALSE) +
+        scale_color_manual(values = c(Europe = pal[["blue"]], `United States` = pal[["orange"]])) +
+        scale_y_continuous(limits = c(0, max(0.8, max(l$v, na.rm = TRUE)))) + scale_x_discrete(expand = expansion(mult = c(0.1, 0.45))) +
+        labs(x = "Daily mean outdoor temperature", y = "Infiltration factor (median home)") + theme_ag() + theme(legend.position = "none")
+    })
+    output$p_sim <- renderPlot({
+      lab <- paste0(psim$estimator, "\n", psim$indoor_sensor, " indoor sensors")
+      l <- rbind(data.frame(lab = lab, area = "Europe", lo = psim$europe_min, hi = psim$europe_max),
+                 data.frame(lab = lab, area = "United States", lo = psim$us_min, hi = psim$us_max))
+      l$lab <- factor(l$lab, levels = rev(sort(unique(lab))))
+      band <- data.frame(area = c("Europe", "United States"), lo = c(obs_eu[1], obs_us[1]), hi = c(obs_eu[2], obs_us[2]))
+      ggplot(l) + geom_rect(data = band, aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = Inf), fill = pal[["orange"]], alpha = 0.25) +
+        geom_vline(xintercept = 0, color = ink2, linewidth = 0.4) +
+        geom_segment(aes(x = lo, xend = hi, y = lab, yend = lab), color = pal[["blue"]], linewidth = 4, lineend = "round") +
+        facet_wrap(~area) + labs(x = "Change in infiltration factor between temperature ranges", y = NULL) +
+        theme_ag(13)
+    })
+    output$t_temp <- renderDT({
+      x <- ptc[, c("area", "estimator", "homes_both", "median_below_10", "median_10_20", "median_20_or_more", "change_below_10_to_20_or_more",
+                   "pct_homes_rising", "model_predicted_change")]
+      names(x) <- c("Region", "Estimator", "Homes", "Below 10 °C", "10–20 °C", "20 °C or more", "Within-home change (95% CI)", "% homes rising", "Change predicted by building model"); dt(x)
+    })
+    output$p_method <- renderPlot({
+      x <- pme[pme$range != "all ranges", ]
+      x$range <- factor(c(`below 10` = "Below 10 °C", `10-20` = "10–20 °C", `20 or more` = "20 °C or more")[x$range], levels = c("Below 10 °C", "10–20 °C", "20 °C or more"))
+      x$method <- factor(x$method, levels = rev(sort(unique(x$method))))
+      ggplot(x, aes(mae, method, color = range)) + geom_point(size = 3.5) + facet_wrap(~area) +
+        scale_color_manual(values = c(pal[["blue"]], pal[["aqua"]], pal[["orange"]])) + scale_x_continuous(limits = c(0, NA)) +
+        labs(x = "Mean absolute error of the assigned infiltration factor", y = NULL) + theme_ag(13)
+    })
+    output$t_reg <- renderDT({
+      x <- pre[pre$days == "20 or more", c("area", "class", "homes", "sensor_derived_median", "model_median", "bias", "mae", "spearman")]
+      names(x) <- c("Region", "Indoor temperature", "Homes", "Sensor-derived (median)", "Modelled (median)", "Bias (95% CI)", "Mean absolute error", "Rank correlation"); dt(x)
+    })
+    output$t_wm <- renderDT({
+      x <- pwm[, c("area", "measure", "months", "homes", "days", "per_home_change_in_slope_per_10C", "pct_homes_positive", "pooled_change_in_slope_per_10C")]
+      names(x) <- c("Region", "Measure", "Months", "Homes", "Days", "Home-level change per 10 °C (95% CI)", "% homes positive", "Pooled change per 10 °C (95% CI)"); dt(x)
+    })
+  }
 }
 
 shinyApp(ui, server)

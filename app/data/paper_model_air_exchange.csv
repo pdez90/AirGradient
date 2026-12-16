@@ -1,0 +1,3 @@
+"region","homes","predicted_aer","measured_aer_co2","homes_with_measured_aer","spearman","p","co2_split_half","co2_reliability","co2_reliability_homes"
+"Europe",181,0.116,0.303,170,-0.24,0.0015,0.67,0.8,288
+"North America",297,0.125,0.287,236,-0.04,0.58,0.67,0.8,288

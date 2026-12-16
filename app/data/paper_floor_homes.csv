@@ -1,0 +1,5 @@
+"region","season","homes","nights","outdoor_raw_median","indoor_raw_median","pct_nights_indoor_exactly_0","pct_nights_indoor_under_1","pct_homes_over_half_nights_under_1","pct_nights_under_1_when_outdoor_10_or_more"
+"Europe","cold",185,28720,17.5,2.2,19,40,42,22
+"North America","cold",364,60433,3.9,0,52,73,81,55
+"Europe","warm",409,53468,5.6,1.7,22,43,42,16
+"North America","warm",1282,139145,4.9,0.1,43,65,66,47

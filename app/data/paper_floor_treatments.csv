@@ -1,0 +1,17 @@
+"approach","region","homes_cold","cold_median","homes_warm","warm_median","homes_both","change","pct_rising"
+"all nights, ordinary slope (as script 80, raw)","North America",328,0.067,1124,0.14,323,"0.097 (0.070 to 0.123)",71
+"all nights, ordinary slope (as script 80, raw)","Europe",174,0.252,356,0.467,173,"0.139 (0.101 to 0.178)",75
+"nights with outdoor raw 10 or more","North America",251,0.073,557,0.141,222,"0.090 (0.056 to 0.124)",68
+"nights with outdoor raw 10 or more","Europe",154,0.346,224,0.496,145,"0.148 (0.098 to 0.199)",67
+"nights with outdoor raw 20 or more","North America",165,0.11,269,0.167,126,"0.040 (-0.010 to 0.089)",67
+"nights with outdoor raw 20 or more","Europe",140,0.351,114,0.442,89,"0.112 (0.025 to 0.199)",61
+"homes under the floor on fewer than 25% of nights","North America",24,0.275,203,0.433,21,"0.109 (-0.066 to 0.283)",62
+"homes under the floor on fewer than 25% of nights","Europe",43,0.366,126,0.601,43,"0.184 (0.085 to 0.282)",84
+"homes under the floor on 25-60% of nights","North America",68,0.168,248,0.253,68,"0.138 (0.058 to 0.218)",71
+"homes under the floor on 25-60% of nights","Europe",77,0.271,123,0.498,77,"0.155 (0.098 to 0.213)",77
+"homes under the floor on 60% or more of nights","North America",236,0.037,673,0.065,234,"0.083 (0.059 to 0.108)",72
+"homes under the floor on 60% or more of nights","Europe",54,0.139,107,0.2,53,"0.080 (0.027 to 0.133)",64
+"censored (Tobit) regression, all nights","North America",206,0.309,773,0.345,174,"0.049 (0.005 to 0.093)",59
+"censored (Tobit) regression, all nights","Europe",166,0.42,327,0.623,162,"0.173 (0.118 to 0.227)",73
+"censored (Tobit) regression, outdoor raw 10 or more","North America",158,0.25,410,0.266,119,"0.048 (-0.007 to 0.102)",61
+"censored (Tobit) regression, outdoor raw 10 or more","Europe",152,0.402,221,0.525,143,"0.108 (0.050 to 0.167)",62

@@ -1514,7 +1514,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "30c4cfccd88d9ae4bbf34f3472a9653e"
+      "checksum": "a80b19a2d941753f69015b9d4e9bd554"
     },
     "data/behaviour_groups.csv": {
       "checksum": "b89df2bcb38f0b6728c99161a1ed329b"
@@ -1586,7 +1586,7 @@
       "checksum": "36086e038157341a49b9cf1b99cf6ff4"
     },
     "data/paper_export_info.txt": {
-      "checksum": "775298687eac4618172a81d312b161fa"
+      "checksum": "5ee29153948ec2227ad6575fe6204d00"
     },
     "data/paper_floor_homes.csv": {
       "checksum": "bcaf69445f7116009745b636b0e0dee4"
@@ -1601,16 +1601,16 @@
       "checksum": "a26c13294a64c5fa9656b5618778c161"
     },
     "data/paper_method_error.csv": {
-      "checksum": "a975cc8538561daa14f3cd517e1f721b"
+      "checksum": "b864d45462c299d52250698dbccfa92c"
     },
     "data/paper_model_air_exchange.csv": {
-      "checksum": "662f6b9d6b6d93e6e52ad35e1ec0b7ee"
+      "checksum": "86dd012a0176a4447b62f3b61e5b41a6"
     },
     "data/paper_regulation_change.csv": {
       "checksum": "7965f73678b000dc3455632e01466f5a"
     },
     "data/paper_regulation_error.csv": {
-      "checksum": "d67f857a937fb404fb64309c24187ae5"
+      "checksum": "28d55bea786c85b56abfcfd808890cbc"
     },
     "data/paper_regulation.csv": {
       "checksum": "6af46ef867ebe3d5dbe18f8379365860"
@@ -1619,7 +1619,7 @@
       "checksum": "862327edcd704b6703c1aee4778c7162"
     },
     "data/paper_temperature_change.csv": {
-      "checksum": "2fa256d242d04dfdd5b82dbe8e0eb595"
+      "checksum": "dadece337ffa99a58a2ab193c0eeedf7"
     },
     "data/paper_within_month.csv": {
       "checksum": "486008e18b059c2071bdbe51dcfe3ffa"

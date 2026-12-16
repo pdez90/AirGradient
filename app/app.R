@@ -207,8 +207,7 @@ ui <- page_navbar(
       if (has_paper) tagList(
       p(tags$b("More outdoor pollution reaches indoor air on warmer days in Europe. "),
         "In the European homes we studied, the estimated share of outdoor fine particles that remained airborne indoors increased from about ",
-        share(eu_cold), " on cold days to ", share(eu_warm), " on warm days. The relationship was much weaker in the United States (",
-        share(us_cold), " and ", share(us_warm), "), where sensor limitations alone could account for it."),
+        share(eu_cold), " on cold days to ", share(eu_warm), " on warm days. The relationship was much weaker in the United States, where sensor limitations alone could account for it."),
       p(tags$b("Building models miss important differences between homes. "),
         "A conventional model used in studies of air pollution exposure predicted that less outdoor pollution would enter homes in warmer weather.",
         "Our European observations showed the opposite. The model also underestimated how quickly outdoor air replaces indoor air and poorly",

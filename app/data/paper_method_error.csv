@@ -1,24 +1,24 @@
 "area","range","method","units","benchmark_median","method_median","bias","mae","rmse"
 "Europe","all ranges","A. regional constant",731,0.354,0.354,-0.049,0.244,0.306
-"Europe","all ranges","B. building model",731,0.354,0.248,-0.14,0.285,0.367
+"Europe","all ranges","B. building model",731,0.354,0.243,-0.139,0.289,0.371
 "Europe","all ranges","C. regional, by season",731,0.354,0.52,0.038,0.216,0.274
 "Europe","all ranges","D. regional, by temperature range",731,0.354,0.315,-0.001,0.204,0.27
 "Europe","all ranges","E. home's own constant",719,0.347,0.295,-0.042,0.172,0.255
 "Europe","all ranges","F. home's own, by temperature range",722,0.346,0.361,0.014,0.138,0.213
 "Europe","below 10","A. regional constant",162,0.179,0.354,0.146,0.195,0.227
-"Europe","below 10","B. building model",162,0.179,0.308,0.119,0.189,0.228
+"Europe","below 10","B. building model",162,0.179,0.304,0.126,0.196,0.24
 "Europe","below 10","C. regional, by season",162,0.179,0.214,0.012,0.135,0.176
 "Europe","below 10","D. regional, by temperature range",162,0.179,0.179,-0.026,0.131,0.176
 "Europe","below 10","E. home's own constant",160,0.179,0.239,0.056,0.093,0.149
 "Europe","below 10","F. home's own, by temperature range",161,0.176,0.182,0.012,0.093,0.136
 "Europe","10-20","A. regional constant",280,0.294,0.354,0.006,0.212,0.276
-"Europe","10-20","B. building model",280,0.294,0.25,-0.08,0.233,0.308
+"Europe","10-20","B. building model",280,0.294,0.245,-0.078,0.23,0.304
 "Europe","10-20","C. regional, by season",280,0.294,0.485,0.122,0.236,0.293
 "Europe","10-20","D. regional, by temperature range",280,0.294,0.308,-0.038,0.208,0.278
 "Europe","10-20","E. home's own constant",276,0.294,0.315,0.026,0.142,0.226
 "Europe","10-20","F. home's own, by temperature range",276,0.294,0.315,0.024,0.153,0.248
 "Europe","20 or more","A. regional constant",289,0.576,0.354,-0.211,0.302,0.366
-"Europe","20 or more","B. building model",289,0.576,0.201,-0.344,0.389,0.469
+"Europe","20 or more","B. building model",289,0.576,0.185,-0.347,0.398,0.475
 "Europe","20 or more","C. regional, by season",289,0.576,0.541,-0.028,0.241,0.299
 "Europe","20 or more","D. regional, by temperature range",289,0.576,0.61,0.049,0.24,0.303
 "Europe","20 or more","E. home's own constant",283,0.575,0.339,-0.164,0.245,0.32

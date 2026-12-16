@@ -62,6 +62,10 @@ sz <- aggregate(size ~ tile + part, fl[fl$tile %in% h$tile, ], sum); tt <- as.da
 for (p in unique(fl$part)) tt[[p]] <- round(sz$size[match(paste(tt$tile, p), paste(sz$tile, sz$part))] / 1e6)
 tt[is.na(tt)] <- 0; tt$mb <- rowSums(tt[, unique(fl$part), drop = FALSE]); tt <- tt[order(tt$mb), ]
 tt$done <- file.exists(file.path(pdir, paste0(tt$tile, ".csv")))
+# a tile whose earlier result matched fewer than half of 5 or more homes is processed again (an outline file was misread)
+few <- function(r) nrow(r) >= 5 && (mean(!is.na(r$gba_own_dist_m)) < 0.5 || mean(!is.na(r$gba_height_m[!is.na(r$gba_own_dist_m)])) < 0.2)   # few homes matched, or matched but almost none with a height
+poor <- vapply(tt$tile[tt$done], function(t) few(read.csv(file.path(pdir, paste0(t, ".csv")))), TRUE)
+if (any(poor)) { cat("processing again, because few homes were matched:", paste(tt$tile[tt$done][poor], collapse = ", "), "\n"); tt$done[tt$done][poor] <- FALSE }
 cat(nrow(tt), "tiles hold homes;", sum(tt$done), "already done. Downloads in total (GB):\n"); print(round(colSums(tt[, unique(fl$part), drop = FALSE]) / 1024, 1))
 if (!any(fl$part == "outlines (OpenStreetMap and Microsoft)")) message("No OpenStreetMap/Microsoft outline files were found; only the atlas's own outlines will be used, so many homes will lack a height.")
 todo <- tt[!tt$done, ]; if (is.finite(MAX_TILES)) todo <- head(todo, MAX_TILES)
@@ -77,15 +81,32 @@ to_fgb <- function(src, fgb) { if (file.exists(fgb)) return(TRUE)               
   ok <- tryCatch({ sf::gdal_utils("vectortranslate", src, fgb, options = c("-f", "FlatGeobuf", "-nlt", "PROMOTE_TO_MULTI", "-skipfailures", "-mapFieldType", "Integer=String,Integer64=String,Real=String"),
                                   config_options = c(OGR_GEOJSON_MAX_OBJ_SIZE = "0")); file.exists(fgb) }, error = function(e) { message("  could not read ", basename(src), ": ", conditionMessage(e)); FALSE })
   if (!ok) unlink(fgb); ok }
-near <- function(fgb, lat, lon) { lay <- st_layers(fgb)$name[1]; crs_f <- st_crs(st_read(fgb, query = sprintf("SELECT * FROM \"%s\" LIMIT 1", lay), quiet = TRUE))
+# How an outline file stores its coordinates. Most files declare web-Mercator metres. A file without a coordinate-system entry is read as
+# longitude/latitude although it holds metres, and a file may hold latitude before longitude. The first building is compared with the tile's bounds.
+layout_of <- function(fgb, bounds) { lay <- st_layers(fgb)$name[1]; g1 <- st_read(fgb, query = sprintf("SELECT * FROM \"%s\" LIMIT 1", lay), quiet = TRUE)
+  crs <- st_crs(g1); b <- as.numeric(st_bbox(g1)); x <- mean(b[c(1, 3)]); y <- mean(b[c(2, 4)]); pad <- 1
+  inb <- function(lon, lat) is.finite(lon) && is.finite(lat) && lon >= bounds$w - pad && lon <= bounds$e + pad && lat >= bounds$s - pad && lat <= bounds$n + pad
+  ll <- tryCatch(as.numeric(st_coordinates(st_transform(st_sfc(st_point(c(x, y)), crs = crs), 4326))[1, 1:2]), error = function(e) c(NA, NA))
+  mode <- if (!is.na(crs) && inb(ll[1], ll[2])) "as declared" else if (inb(x, y)) "longitude and latitude, undeclared" else if (inb(y, x)) "latitude before longitude" else {
+    mm <- tryCatch(as.numeric(st_coordinates(st_transform(st_sfc(st_point(c(x, y)), crs = 3857), 4326))[1, 1:2]), error = function(e) c(NA, NA))
+    if (inb(mm[1], mm[2])) "web-Mercator metres, declared otherwise" else "unknown" }
+  list(mode = mode, crs = crs, declared = if (is.na(crs)) "none" else crs$input, first = c(x, y), n = st_layers(fgb)$features[1]) }
+LAYOUT <- list()
+near <- function(fgb, lat, lon) { lay <- st_layers(fgb)$name[1]; lo <- LAYOUT[[fgb]]
+  crs_f <- switch(lo$mode, "web-Mercator metres, declared otherwise" = st_crs(3857), "longitude and latitude, undeclared" = st_crs(4326), "latitude before longitude" = st_crs(4326), lo$crs)
+  swap <- lo$mode == "latitude before longitude"; flip <- matrix(c(0, 1, 1, 0), 2, 2)
   lc <- st_crs(sprintf("+proj=laea +lat_0=%f +lon_0=%f +datum=WGS84 +units=m", lat, lon))                    # metres, centred on the home
-  bb <- st_transform(st_as_sfc(st_bbox(c(xmin = -PAD, ymin = -PAD, xmax = PAD, ymax = PAD), crs = lc)), crs_f)
-  g <- tryCatch(suppressWarnings(st_read(fgb, layer = lay, wkt_filter = st_as_text(st_geometry(bb)[[1]]), quiet = TRUE)), error = function(e) NULL); if (is.null(g) || !nrow(g)) return(NULL)
-  g <- st_transform(st_zm(g), lc); g <- g[st_is_valid(g) %in% TRUE, ]; if (!nrow(g)) return(NULL)
+  bb <- st_geometry(st_transform(st_as_sfc(st_bbox(c(xmin = -PAD, ymin = -PAD, xmax = PAD, ymax = PAD), crs = lc)), crs_f)); if (swap) bb <- bb * flip
+  g <- tryCatch(suppressWarnings(st_read(fgb, layer = lay, wkt_filter = st_as_text(bb[[1]]), quiet = TRUE)), error = function(e) NULL); if (is.null(g) || !nrow(g)) return(NULL)
+  g <- st_zm(g); if (swap) st_geometry(g) <- st_geometry(g) * flip
+  if (lo$mode != "as declared") g <- suppressWarnings(st_set_crs(g, crs_f))                                  # relabel only: the numbers already are in crs_f
+  g <- st_transform(g, lc); g <- g[st_is_valid(g) %in% TRUE, ]; if (!nrow(g)) return(NULL)
   pf <- function(v) if (v %in% names(g)) { x <- as.character(g[[v]]); x[is.na(x)] <- ""; x } else rep("", nrow(g))
   data.frame(key = paste0(pf("source"), pf("id"), pf("region")), source = pf("source"), dist = as.numeric(st_distance(st_sfc(st_point(c(0, 0)), crs = lc), g)), area = as.numeric(st_area(g)), stringsAsFactors = FALSE) }
-heights_for <- function(jf, keys) { kf <- tempfile(); of <- tempfile(); writeLines(paste0("\"", unique(keys), "\":"), kf)       # pull only the needed keys out of the large file
-  system(sprintf("LC_ALL=C tr '}' '\\n' < %s | LC_ALL=C grep -F -f %s > %s", shQuote(jf), shQuote(kf), shQuote(of)))
+heights_for <- function(jf, keys) { kf <- tempfile(); of <- tempfile(); writeLines(unique(keys), kf)       # pull only the needed keys out of the large file
+  # one pass with a lookup table: the time does not grow with the number of keys (a pattern search took hours for thousands of keys on macOS)
+  prog <- 'BEGIN { while ((getline l < kf) > 0) k[l] = 1; RS = "}" } { i = index($0, "\\\""); if (!i) next; r = substr($0, i + 1); j = index(r, "\\\""); if (!j) next; if (substr(r, 1, j - 1) in k) { gsub(/[\\r\\n]/, " "); print } }'
+  system(sprintf("LC_ALL=C awk -v kf=%s %s %s > %s", shQuote(kf), shQuote(prog), shQuote(jf), shQuote(of)))
   l <- readLines(of, warn = FALSE); unlink(c(kf, of)); if (!length(l)) return(data.frame(key = character(0), height = numeric(0), var = numeric(0)))
   data.frame(key = sub('^[^"]*"([^"]+)".*', "\\1", l), height = suppressWarnings(as.numeric(sub('.*"height": *([^,]+).*', "\\1", l))),
              var = suppressWarnings(as.numeric(ifelse(grepl('"var"', l), sub('.*"var": *([^,]+).*', "\\1", l), NA))), stringsAsFactors = FALSE) }
@@ -99,10 +120,13 @@ for (ti in seq_len(nrow(todo))) { tile <- todo$tile[ti]; hh <- h[h$tile == tile,
     fgbs <- c(fgbs, fgb) }
   jf <- file.path(tdir, paste0(tile, ".json")); hp <- ff[ff$part == "heights", ]
   if (bad || !fetch(REPO, hp$path[1], jf, hp$size[1])) next
-  if (ti == 1) for (f in fgbs) { g1 <- st_read(f, query = sprintf("SELECT * FROM \"%s\" LIMIT 1", st_layers(f)$name[1]), quiet = TRUE)
-    cat("  outline file fields:", paste(setdiff(names(g1), attr(g1, "sf_column")), collapse = ", "), "| example key:", paste0(g1$source, g1$id, g1$region), "| coordinate system:", st_crs(g1)$input, "\n") }
+  bnd <- tl[tl$tile == tile, ][1, ]; unknown <- FALSE
+  for (f in fgbs) { LAYOUT[[f]] <- layout_of(f, bnd); lo <- LAYOUT[[f]]; if (lo$mode == "unknown") unknown <- TRUE
+    cat(sprintf("  outline file %s: %s buildings; declared coordinate system %s; coordinates read as: %s (first building at %.4f, %.4f)\n", basename(f), format(lo$n, big.mark = ","), lo$declared, lo$mode, lo$first[1], lo$first[2])) }
+  if (unknown) { cat("  the coordinates of an outline file could not be placed inside the tile; the tile is skipped and its files are kept in", tdir, "\n"); next }
   nb <- lapply(seq_len(nrow(hh)), function(i) { r <- do.call(rbind, lapply(fgbs, near, lat = hh$lat[i], lon = hh$lon[i])); if (is.null(r)) NULL else cbind(location_id = hh$location_id[i], r) })
   nb <- do.call(rbind, nb)
+  cat(sprintf("  buildings found near %d of %d homes after %.0f min; reading heights for %d buildings ...\n", if (is.null(nb)) 0L else length(unique(nb$location_id)), nrow(hh), as.numeric(difftime(Sys.time(), t0, units = "mins")), if (is.null(nb)) 0L else length(unique(nb$key[nb$dist <= HOOD]))))
   ht <- if (is.null(nb)) NULL else heights_for(jf, nb$key[nb$dist <= HOOD])
   if (!is.null(nb)) { nb$height <- ht$height[match(nb$key, ht$key)]; nb$height[!is.finite(nb$height) | nb$height <= 0] <- NA }
   res <- do.call(rbind, lapply(seq_len(nrow(hh)), function(i) { z <- if (is.null(nb)) NULL else nb[nb$location_id == hh$location_id[i], ]
@@ -112,6 +136,8 @@ for (ti in seq_len(nrow(todo))) { tile <- todo$tile[ti]; hh <- h[h$tile == tile,
     kk <- k & !is.na(z$height); if (any(kk)) { o$gba_median_height_100m <- round(median(z$height[kk]), 1); o$gba_weighted_height_100m <- round(sum(z$height[kk] * z$area[kk]) / sum(z$area[kk]), 1); o$gba_max_height_100m <- round(max(z$height[kk]), 1) }
     j <- which.min(z$dist); if (z$dist[j] <= OWN_MAX) { o$gba_own_dist_m <- round(z$dist[j], 1); o$gba_own_source <- z$source[j]; o$gba_height_m <- round(z$height[j], 1); o$gba_area_m2 <- round(z$area[j]) }
     o }))
+  if (few(res)) {
+    cat(sprintf("  own building found for %d of %d homes and a height for %d, so nothing was saved for this tile and its files are kept in %s\n", sum(!is.na(res$gba_own_dist_m)), nrow(res), sum(!is.na(res$gba_height_m)), tdir)); next }
   write.csv(res, file.path(pdir, paste0(tile, ".csv")), row.names = FALSE); unlink(c(fgbs, jf, paste0(jf, ".ok")))
   cat(sprintf("  done in %.0f min: own building found for %d of %d homes, with a height for %d; %d%% of buildings within 100 m have a height\n", as.numeric(difftime(Sys.time(), t0, units = "mins")),
               sum(!is.na(res$gba_own_dist_m)), nrow(res), sum(!is.na(res$gba_height_m)), if (is.null(nb)) 0L else round(100 * mean(!is.na(nb$height[nb$dist <= HOOD]))))) }

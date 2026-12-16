@@ -36,7 +36,7 @@ q("CREATE TABLE sites AS SELECT location_id, location_type, model, model_class, 
 q("CREATE TABLE pr AS SELECT p.location_id, p.utc_time, year(p.utc_time) AS yr, p.pm25_raw AS raw, p.pm03_count AS cnt, p.rh_raw AS rh, p.temp_raw AS temp, p.ref_pm25 AS ref,
      s.model, s.install_year
    FROM read_csv('%s', quote = '\"', sample_size = -1) p LEFT JOIN sites s USING (location_id)
-   WHERE p.pm25_raw BETWEEN 0 AND 1000 AND p.ref_pm25 BETWEEN 0 AND 500 AND NOT coalesce(TRY_CAST(p.dup_conflict AS BOOLEAN), false)", file.path(rdir, "ref", "paired_ag_aqs_hourly.csv.gz"))
+   WHERE p.pm25_raw BETWEEN 0 AND 1000 AND p.ref_pm25 BETWEEN 0 AND 500 AND NOT coalesce(TRY_CAST(p.dup_conflict AS BOOLEAN), false) AND CAST(p.location_id AS BIGINT) NOT IN (SELECT CAST(location_id AS BIGINT) FROM read_csv('%s', nullstr = 'NA') WHERE location_type = 'Outdoor' AND model_class = 'indoor')", file.path(rdir, "ref", "paired_ag_aqs_hourly.csv.gz"), file.path(rdir, "ag_sites.csv"))   # sensors registered outdoor with indoor hardware fail the site rule and are left out
 pr <- g("SELECT * FROM pr"); say(format(nrow(pr), big.mark = ","), " outdoor sensor-hours next to a regulatory monitor, ", length(unique(pr$location_id)), " sensors")
 pr$refbin <- cut(pr$ref, c(-Inf, 1, 2, 3, 5, 7.5, 10, 15, 25, Inf), c("under 1", "1-2", "2-3", "3-5", "5-7.5", "7.5-10", "10-15", "15-25", "25 or more"), right = FALSE)
 t1 <- do.call(rbind, lapply(split(pr, pr$refbin, drop = TRUE), function(z) data.frame(reference_ugm3 = z$refbin[1], hours = nrow(z), sensors = length(unique(z$location_id)), pct_raw_exactly_0 = pct(z$raw == 0), pct_raw_under_1 = pct(z$raw < FLOOR),

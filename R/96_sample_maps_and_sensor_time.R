@@ -66,7 +66,7 @@ if (length(Sys.glob(pah))) {
 } else cat("\n1b. PurpleAir pair files not found; skipped.\n")
 pf <- file.path(rdir, "ref", "paired_ag_aqs_hourly.csv.gz")
 q("CREATE TABLE pr AS SELECT CAST(location_id AS BIGINT) AS location_id, site_id, TRY_CAST(dist_m AS DOUBLE) AS dist_m, CAST(utc_time AS TIMESTAMP) AS utc_time, TRY_CAST(pm25_raw AS DOUBLE) AS pm, TRY_CAST(pm03_count AS DOUBLE) AS cnt, TRY_CAST(ref_pm25 AS DOUBLE) AS ref FROM read_csv('%s', nullstr = 'NA', all_varchar = true, header = true, delim = ',', quote = '\"')
-   WHERE TRY_CAST(pm25_raw AS DOUBLE) BETWEEN 0 AND 1000 AND TRY_CAST(ref_pm25 AS DOUBLE) IS NOT NULL", pf)
+   WHERE TRY_CAST(pm25_raw AS DOUBLE) BETWEEN 0 AND 1000 AND TRY_CAST(ref_pm25 AS DOUBLE) IS NOT NULL AND CAST(location_id AS BIGINT) NOT IN (SELECT CAST(location_id AS BIGINT) FROM read_csv('%s', nullstr = 'NA') WHERE location_type = 'Outdoor' AND model_class = 'indoor')", pf, file.path(rdir, "ag_sites.csv"))   # sensors registered outdoor with indoor hardware fail the site rule and are left out
 t1r <- g("SELECT count(DISTINCT location_id) AS outdoor_sensors, count(DISTINCT site_id) AS regulatory_monitors, count(*) AS paired_hours, round(median(dist_m)) AS median_distance_m, round(max(dist_m)) AS max_distance_m,
           CAST(min(utc_time) AS DATE) AS first_day, CAST(max(utc_time) AS DATE) AS last_day FROM pr")
 cat("\n1c. Outdoor AirGradient sensors next to US regulatory monitors:\n"); print(t1r, row.names = FALSE)

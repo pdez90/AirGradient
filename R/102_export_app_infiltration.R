@@ -1,16 +1,17 @@
 # =============================================================================
 # Export the infiltration-paper results for the public Shiny app (app/)
 #
-# Adds to app/data/ the summary tables behind two app pages, "Sensor floor" and
-# "Infiltration and temperature". It reads the summary tables written by scripts
-# 52-101 (data/derived/airexchange) and leaves the files written by
-# 28_export_app_data.R untouched.
+# Adds to app/data/ the summary tables behind the app pages on the sensor floor,
+# temperature and particle entry, the building model, indoor exposure and
+# health-effect estimates. It reads the summary tables written by scripts 52-109
+# (data/derived/airexchange) and leaves the files written by 28_export_app_data.R
+# untouched.
 #
 # Nothing at the level of a single monitor or home leaves this script:
 #   - only tables of counts, medians and model estimates by group are read
 #   - a file with a private column (IDs, names, coordinates, tracts) is refused
 #   - rows based on fewer than MIN_N homes or sensors are dropped
-# Run after scripts 52-101:  Rscript R/102_export_app_infiltration.R
+# Run after scripts 52-109:  Rscript R/102_export_app_infiltration.R
 # Base R only. Set AG_ROOT to run somewhere other than ~/Downloads/AirGradient.
 # =============================================================================
 
@@ -95,6 +96,25 @@ ev <- rd("exposure_validation_metrics.csv")
 ev <- ev[grepl("^1\\.", ev$hold_out) & ev$units >= MIN_N,
          c("area", "range", "method", "units", "benchmark_median", "method_median", "bias", "mae", "rmse")]
 wr(ev, "paper_method_error.csv")
+
+# ---- calibration-group combinations (script 109) -----------------------------------------------
+cg <- rd("calibration_combo_homogeneous.csv")
+cg <- cg[cg$indoor_sensor != "not classified" & !is.na(cg$homes_both) & cg$homes_both >= MIN_N, ]
+wr(cg, "paper_calibration_groups.csv")
+
+# ---- regional factor by season against regional factor by temperature (script 105) -------------
+sv <- rd("season_vs_temperature_cells.csv")
+wr(keep_n(sv, "homes")[, c("area", "both", "homes", "benchmark_median", "assigned_C", "mae_C", "assigned_D", "mae_D",
+                           "mae_C_minus_D", "season_and_temperature")], "paper_season_temperature.csv")
+
+# ---- health-effect simulation (scripts 106, 107) -----------------------------------------------
+hc <- rd("health_simulation_calibration.csv"); hm <- rd("health_simulation_modification.csv")
+hm <- merge(hm, hc[, c("area", "assigned_exposure", "homes", "home_days")], by = c("area", "assigned_exposure"))
+hm <- hm[!grepl("^0\\.", hm$assigned_exposure), ]
+wr(keep_n(hm, "homes"), "paper_health_modification.csv")
+hs <- rd("health_simulation_sensitivity.csv")
+wr(keep_n(hs, "homes")[, c("true_exposure", "share_of_time_at_home", "area", "homes", "assigned_exposure",
+                           "estimate_below_10", "estimate_20_or_more", "apparent_ratio_warm_to_cold")], "paper_health_sensitivity.csv")
 
 writeLines(c(paste("exported", Sys.Date()), paste("min_group_size", MIN_N)), file.path(odir, "paper_export_info.txt"))
 cat("Done.\n")

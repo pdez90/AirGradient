@@ -1,0 +1,16 @@
+"area","version","indoor_sensor","outdoor_reference_built_from","homes_any_range","median_below_10","median_20_or_more","homes_both","change_below_10_to_20_or_more","pct_homes_rising"
+"Europe","raw mass","less affected","less affected",58,0.309,0.606,18,"+0.265 (0.155 to 0.374)",94
+"Europe","raw mass","less affected","more affected",86,0.275,0.675,13,"+0.376 (0.238 to 0.515)",92
+"Europe","raw mass","more affected","less affected",98,0.303,0.643,61,"+0.281 (0.212 to 0.349)",90
+"Europe","raw mass","more affected","more affected",169,0.26,0.655,91,"+0.374 (0.326 to 0.421)",96
+"Europe","PM0.3 counts","less affected","less affected",57,0.37,0.64,18,"+0.221 (0.080 to 0.362)",89
+"Europe","PM0.3 counts","more affected","less affected",99,0.121,0.229,63,"+0.090 (0.056 to 0.125)",79
+"Europe","PM0.3 counts","more affected","more affected",168,0.369,0.789,91,"+0.351 (0.300 to 0.402)",95
+"United States","raw mass","less affected","less affected",169,0.149,0.327,26,"+0.071 (-0.014 to 0.155)",81
+"United States","raw mass","less affected","more affected",262,0.111,0.298,12,"+0.138 (0.021 to 0.255)",83
+"United States","raw mass","more affected","less affected",211,0.038,0.187,113,"+0.146 (0.105 to 0.186)",82
+"United States","raw mass","more affected","more affected",327,0.054,0.187,114,"+0.115 (0.066 to 0.164)",78
+"United States","PM0.3 counts","less affected","less affected",167,0.175,0.306,26,"+0.057 (-0.011 to 0.125)",65
+"United States","PM0.3 counts","less affected","more affected",175,0.445,0.702,8,"+0.095 (-0.216 to 0.405)",62
+"United States","PM0.3 counts","more affected","less affected",212,0.057,0.087,116,"+0.020 (-0.000 to 0.040)",65
+"United States","PM0.3 counts","more affected","more affected",329,0.243,0.273,112,"+0.010 (-0.043 to 0.063)",48

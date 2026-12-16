@@ -1,0 +1,11 @@
+"area","assigned_exposure","estimate_below_10","estimate_10_to_20","estimate_20_or_more","apparent_ratio_warm_to_cold","homes","home_days"
+"Europe","1. outdoor PM2.5 alone","0.17 (0.14 to 0.21)","0.13 (0.06 to 0.30)","0.48 (0.42 to 0.55)","2.75 (2.25 to 3.58)",286,80454
+"Europe","2. building model x outdoor","0.45 (0.31 to 0.59)","0.37 (0.16 to 0.94)","1.32 (1.12 to 1.64)","2.95 (2.19 to 4.34)",286,80454
+"Europe","3. regional factor by season x outdoor","0.80 (0.62 to 1.00)","0.23 (0.08 to 1.00)","0.97 (0.86 to 1.13)","1.21 (0.95 to 1.59)",286,80454
+"Europe","4. regional factor by temperature range x outdoor","0.88 (0.71 to 1.12)","0.41 (0.18 to 0.97)","0.82 (0.72 to 0.95)","0.93 (0.74 to 1.21)",286,80454
+"Europe","5. regional constant x outdoor","0.51 (0.40 to 0.63)","0.39 (0.16 to 0.91)","1.41 (1.24 to 1.61)","2.76 (2.15 to 3.64)",286,80454
+"United States","1. outdoor PM2.5 alone","0.09 (0.06 to 0.13)","0.15 (0.12 to 0.18)","0.15 (0.13 to 0.18)","1.68 (1.14 to 2.49)",600,152309
+"United States","2. building model x outdoor","0.26 (0.18 to 0.36)","0.51 (0.41 to 0.62)","0.53 (0.44 to 0.64)","2.04 (1.43 to 3.10)",600,152309
+"United States","3. regional factor by season x outdoor","0.95 (0.66 to 1.32)","1.09 (0.85 to 1.35)","0.89 (0.75 to 1.06)","0.94 (0.67 to 1.37)",600,152309
+"United States","4. regional factor by temperature range x outdoor","1.43 (0.97 to 2.04)","0.66 (0.51 to 0.83)","0.88 (0.73 to 1.03)","0.61 (0.42 to 0.89)",600,152309
+"United States","5. regional constant x outdoor","0.54 (0.37 to 0.78)","0.88 (0.69 to 1.10)","0.92 (0.78 to 1.08)","1.70 (1.16 to 2.53)",600,152309

@@ -176,6 +176,23 @@ if (has_paper) {
   us_cold <- TC("United States", "median_below_10"); us_warm <- TC("United States", "median_20_or_more")
 }
 
+# newest analyses: calibration groups (script 109), season against temperature (105), health-effect simulation (106, 107)
+has_new <- has_paper && all(c("paper_calibration_groups", "paper_season_temperature", "paper_health_modification", "paper_health_sensitivity") %in% names(D))
+if (has_new) {
+  pcg <- D$paper_calibration_groups; pst <- D$paper_season_temperature; phm <- D$paper_health_modification; phs <- D$paper_health_sensitivity
+  ci3 <- function(x) t(vapply(regmatches(x, gregexpr("-?[0-9.]+", x)), function(z) as.numeric(z)[1:3], numeric(3)))   # estimate and interval of "2.75 (2.25 to 3.58)"
+  hlab <- function(m) unname(c("1." = "Outdoor PM2.5 alone", "2." = "Building model", "3." = "Regional value by season",
+                               "4." = "Regional value by temperature", "5." = "Regional constant")[substr(m, 1, 2)])
+  HM <- function(a, m) phm$apparent_ratio_warm_to_cold[phm$area == a & startsWith(phm$assigned_exposure, m)]
+  hr1 <- function(a, m) fmt(ci3(HM(a, m))[1, 1], 2)
+  hci <- function(a, m) { v <- ci3(HM(a, m)); paste0(fmt(v[1, 2], 2), "–", fmt(v[1, 3], 2)) }
+  phs$ratio <- ci3(phs$apparent_ratio_warm_to_cold)[, 1]
+  HS <- function(a, m, share = 1) phs$ratio[phs$area == a & startsWith(phs$assigned_exposure, m) & abs(phs$share_of_time_at_home - share) < 0.001]
+  cg_raw <- pcg[pcg$version == "raw mass", ]; cg_ci <- ci3(cg_raw$change_below_10_to_20_or_more)
+  cg_eu <- cg_ci[cg_raw$area == "Europe", 1]
+  cg_us <- which(cg_raw$area == "United States" & cg_raw$indoor_sensor == "less affected" & cg_raw$outdoor_reference_built_from == "less affected")[1]
+}
+
 # ---- UI -----------------------------------------------------------------------------------------
 ui <- page_navbar(
   title = "How much outdoor air pollution gets indoors?",
@@ -695,6 +712,15 @@ ui <- page_navbar(
                      " percentage points, so they cannot produce the European increase. In the United States they produced up to ", spts(max(sim_main$us_max)),
                      " points, as large as the increase observed there, and the estimate from particle numbers barely changed (", spts(us_count),
                      "). The U.S. increase may therefore be partly or wholly an effect of the sensors."))),
+      if (has_new) tagList(
+        h4(class = "mt-4", "Does the result depend on which sensors were paired?"),
+        p("The sensors fall into two groups that differ in how strongly readings near zero affect them. We repeated the comparison for every combination of indoor sensor group and outdoor reference group.",
+          paste0(" In Europe the increase in uncorrected PM2.5 was ", fmt(100 * min(cg_eu), 0), " to ", fmt(100 * max(cg_eu), 0), " percentage points in all ", length(cg_eu), " combinations."),
+          if (!is.na(cg_us)) paste0(" In U.S. homes where both the indoor sensor and the outdoor reference were less affected, the increase was ", spts(cg_ci[cg_us, 1]),
+                 " points (95% CI ", spts(cg_ci[cg_us, 2]), " to ", spts(cg_ci[cg_us, 3]), ", ", cg_raw$homes_both[cg_us], " homes)",
+                 if (cg_ci[cg_us, 2] < 0) ", which cannot be distinguished from zero." else ".")),
+        card_table("Change between cold and warm days, by indoor sensor group and outdoor reference group", "t_calgroups",
+          note("Mean change within homes with a 95% confidence interval, as shares of outdoor particles. The outdoor reference was built from sensors of a single group. Combinations with fewer than five homes are not shown."))),
       h4(class = "mt-4", "Does indoor temperature regulation matter?"),
       p(pct(RG("United States", "pct_held")), " of U.S. homes and ", pct(RG("Europe", "pct_held")), " of European homes maintained relatively stable indoor temperatures on warm days.",
         " In U.S. homes the increase in infiltration was larger where indoor temperature followed outdoor temperature (", spts(RC("United States", "follows outdoor (0.4 or more)")),
@@ -894,7 +920,49 @@ ui <- page_navbar(
       card_plot("Error of each approach, by outdoor temperature", "p_method", height = "430px",
         reads("the building model had the largest error on warm European days. A regional value by temperature came closest among approaches that do not use the home's own sensors.")),
       card_table("Error of each approach", "t_method",
-        note("The error is the mean absolute difference between the assigned share of outdoor particles remaining indoors and the home's own estimate from weeks set aside (0.24 means 24 percentage points).")))
+        note("The error is the mean absolute difference between the assigned share of outdoor particles remaining indoors and the home's own estimate from weeks set aside (0.24 means 24 percentage points).")),
+      if (has_new) tagList(
+        h4(class = "mt-4", "Is season enough, or does temperature add information?"),
+        p("On days when season and outdoor temperature pointed to the same value, the seasonal and the temperature-specific regional values had the same error.",
+          "In Europe the temperature-specific value helped mainly on cool days in the warm season, and the seasonal value was slightly better on mild days in the cold season.",
+          "In the United States the two did not differ. Season alone therefore captures most of the temperature dependence."),
+        card_table("Regional value by season against regional value by temperature, on days set aside", "t_season",
+          note("Seasons are cold (November–March), shoulder (April and October) and warm (May–September). Errors are mean absolute differences from the home's own estimate. A positive difference means that the temperature-specific value had the smaller error."))))
+    ),
+
+    nav_panel("Health-effect estimates",
+      heading("Can exposure estimates make outdoor pollution appear more harmful in warm weather?"),
+      p(class = "lead", "Many health studies relate outcomes to outdoor PM2.5. If more outdoor pollution reaches indoor air on warm days, the same outdoor concentration produces a larger indoor exposure in warm weather.",
+        "We calculated how large that difference would appear in a health study in which a given indoor exposure is equally harmful on every day."),
+      if (!has_new) paper_missing else tagList(
+      takeaways(
+        paste0("In European homes, a study relating health to outdoor PM2.5 alone would be expected to find an association ", hr1("Europe", "1."),
+               " times stronger on days at 20 °C or more than on days below 10 °C (95% interval ", hci("Europe", "1."),
+               "), although the assumed effect of indoor exposure was identical on all days. The building model (", hr1("Europe", "2."), ") and a single regional value (", hr1("Europe", "5."), ") gave similar ratios."),
+        paste0("A regional value that varies by season brought the ratio to ", hr1("Europe", "3."), ", and a regional value that varies by temperature brought it to ", hr1("Europe", "4."),
+               ". Across six definitions of the assumed true exposure the seasonal value gave ", rng(HS("Europe", "3."), 2), ", so seasonal adjustment removed most of the difference."),
+        "The ratio reflects a real difference in the exposure produced by a given outdoor concentration. It does not show a difference in toxicity, and it misleads only when a stronger warm-weather association is read as pollution being more harmful in warm weather.",
+        paste0("Time away from home reduces the ratio. When 90%, 80% and 70% of time was spent at home and the remainder was assigned to outdoor air, the European ratio for outdoor PM2.5 alone fell to ",
+               fmt(HS("Europe", "1.", 0.9), 2), ", ", fmt(HS("Europe", "1.", 0.8), 2), " and ", fmt(HS("Europe", "1.", 0.7), 2), "."),
+        paste0("The U.S. result is not robust. The ratio for outdoor PM2.5 alone was ", rng(HS("United States", "1."), 2),
+               " across the six definitions, and it depends on cold-weather estimates that are sensitive to sensor readings near zero.")),
+      how(
+        step("The assumed true exposure",
+          p("Each home's own share of outdoor particles remaining indoors, estimated separately for each temperature range, was multiplied by outdoor PM2.5 to give the assumed true exposure.",
+            "This is a simulated benchmark derived from the same sensor observations. It is not an independent measurement of personal exposure.")),
+        step("The calculation",
+          p("The exposure assigned by each approach replaced the assumed true exposure in a comparison of days within the same home, adjusted for temperature range and calendar month.",
+            "The expected estimate equals the true effect multiplied by the slope of the assumed true exposure on the assigned exposure, which we calculated separately for cold and warm days.",
+            "Intervals come from 500 resamples of homes.")),
+        step("Other definitions and time away from home",
+          p("We repeated the calculation with the home's value estimated by season, by season and temperature together, from particle numbers, from uncorrected PM2.5 in homes that rarely read near zero and with near-zero readings treated as unobserved.",
+            "We also assigned 10%, 20% or 30% of time to outdoor air, which probably overstates the effect of time away from home because part of that time is spent in other buildings."))),
+      card_plot("Apparent strength of the association on warm days relative to cold days", "p_health", height = "400px",
+        reads("a value of 1 (dashed line) means that the study would find the same association on warm and cold days, as assumed. Outdoor PM2.5 alone, a single regional value and the building model all gave values well above 1 in Europe.",
+              paste0("Based on ", phm$homes[phm$area == "Europe"][1], " European and ", phm$homes[phm$area == "United States"][1], " U.S. homes."))),
+      card_table("Other definitions of the assumed true exposure and time away from home", "t_health",
+        note("Estimates are shown relative to the assumed true effect, with 95% intervals from 500 resamples of homes. These comparisons use homes with days both below 10 °C and at 20 °C or more.")),
+      note("These ratios describe differences in exposure only. They do not include any real change in toxicity or susceptibility with temperature, and the U.S. values should be read with the sensor limitations in mind."))
     ),
 
     nav_panel("Comparisons with other studies",
@@ -1461,6 +1529,36 @@ server <- function(input, output, session) {
       x <- pme[, c("area", "range", "method", "units", "benchmark_median", "method_median", "bias", "mae")]
       x$range <- as.character(rg_lab(x$range)); x$method <- meth_lab(x$method)
       names(x) <- c("Region", "Outdoor temperature", "Approach", "Homes × temperature ranges", "Home's own estimate (median)", "Assigned value (median)", "Mean error", "Mean absolute error"); dt(x)
+    })
+  }
+  if (has_new) {
+    grp_lab <- function(g) paste0(toupper(substr(g, 1, 1)), substring(g, 2))
+    output$t_calgroups <- renderDT({
+      x <- pcg[, c("area", "version", "indoor_sensor", "outdoor_reference_built_from", "homes_both", "median_below_10", "median_20_or_more", "change_below_10_to_20_or_more", "pct_homes_rising")]
+      x$version <- ifelse(x$version == "raw mass", "Uncorrected PM2.5", "Number of particles larger than 0.3 µm")
+      x$indoor_sensor <- grp_lab(x$indoor_sensor); x$outdoor_reference_built_from <- grp_lab(x$outdoor_reference_built_from)
+      names(x) <- c("Region", "Estimate based on", "Indoor sensor", "Outdoor reference built from", "Homes", "Below 10 °C", "20 °C or more", "Change within homes (95% CI)", "% homes rising"); dt(x)
+    })
+    output$t_season <- renderDT({
+      x <- pst[, c("area", "both", "homes", "benchmark_median", "assigned_C", "mae_C", "assigned_D", "mae_D", "mae_C_minus_D")]
+      b <- sub("10-20", "10–20", sub(" \\| ", " season, ", x$both)); x$both <- paste0(grp_lab(b), " °C")
+      names(x) <- c("Region", "Season and outdoor temperature", "Homes", "Home's own estimate (median)", "Seasonal value", "Error of seasonal value", "Temperature-specific value",
+                    "Error of temperature-specific value", "Difference in error (95% CI)"); dt(x, digits = 3)
+    })
+    output$p_health <- renderPlot({
+      v <- ci3(phm$apparent_ratio_warm_to_cold)
+      x <- data.frame(area = phm$area, method = hlab(phm$assigned_exposure), est = v[, 1], lo = v[, 2], hi = v[, 3])
+      x$method <- factor(x$method, levels = rev(c("Outdoor PM2.5 alone", "Regional constant", "Building model", "Regional value by season", "Regional value by temperature")))
+      ggplot(x, aes(est, method)) + geom_vline(xintercept = 1, linetype = "dashed", color = ink2) +
+        geom_segment(aes(x = lo, xend = hi, y = method, yend = method), color = pal[["blue"]], linewidth = 1) + geom_point(size = 3.5, color = pal[["blue"]]) +
+        facet_wrap(~area) + scale_x_log10(breaks = c(0.5, 1, 2, 3, 4)) +
+        labs(x = "Estimated association on days at 20 °C or more ÷ days below 10 °C", y = NULL) + theme_ag(13)
+    })
+    output$t_health <- renderDT({
+      x <- phs[, c("area", "true_exposure", "share_of_time_at_home", "homes", "assigned_exposure", "estimate_below_10", "estimate_20_or_more", "apparent_ratio_warm_to_cold")]
+      x$true_exposure <- grp_lab(sub("EPA-corrected", "corrected PM2.5", sub("^T[0-9] ", "", x$true_exposure))); x$assigned_exposure <- hlab(x$assigned_exposure)
+      x$share_of_time_at_home <- paste0(round(100 * x$share_of_time_at_home), "%")
+      names(x) <- c("Region", "Assumed true exposure based on", "Time at home", "Homes", "Exposure assigned by", "Estimate below 10 °C", "Estimate at 20 °C or more", "Warm ÷ cold (95% interval)"); dt(x)
     })
   }
 }

@@ -262,7 +262,7 @@ ui <- page_navbar(
         tags$li(tags$b("Exposure assessment: "), "how well a building model performs, how studies can better estimate indoor exposure, and how these homes compare with other studies."))),
     card(card_header("Privacy"),
       p("Only aggregated results are shown. The site contains no raw measurements and no monitor locations, IDs or names.",
-        "Groups with fewer than five homes or sensors are not shown, and countries with fewer than ten monitors are pooled."))
+        "Groups of homes or sensors with fewer than five members are not shown in the results, and countries with fewer than ten monitors are pooled in the network table."))
   ),
 
   nav_menu("Data and sensor accuracy",
@@ -271,7 +271,7 @@ ui <- page_navbar(
       question("Where are the AirGradient monitors, and how do the people who own them compare with the wider population?"),
       takeaways(
         paste0("The study covers ", fmt(n_mon, 0), " monitors with coordinates in ", n_ctry, " countries, of which ", fmt(n_in, 0),
-               " are indoors. The United States has the most, followed by Europe, Canada and Thailand."),
+               " are indoors. The United States has the most, followed by Europe, other Asian countries and Canada."),
         "Owners are not a random sample. U.S. indoor monitors are over-represented in the mild, damp Pacific Northwest (the Marine climate zone) and under-represented in the hot, humid South.",
         "U.S. homes with monitors are in census tracts with a median household income of about $110,000, against $79,000 for all tracts in the same states, and are more often in cities.",
         "So the indoor results on later pages describe engaged, mostly urban and higher-income households, not everyone."),
@@ -705,12 +705,12 @@ ui <- page_navbar(
       h4(class = "mt-4", "Are the results different in Europe and the United States?"),
       p("Yes. The increase with temperature was larger in Europe than in the United States under every way of estimating it, by ",
         round(100 * min(est1(ptc_eu$europe_minus_us_change), na.rm = TRUE)), " to ", round(100 * max(est1(ptc_eu$europe_minus_us_change), na.rm = TRUE)),
-        " percentage points. In Europe the increase also appeared among days of the same home and calendar month, which rules out a purely seasonal explanation."),
+        " percentage points. In Europe the increase also appeared among days of the same home and calendar month, so it is not only a difference between seasons."),
       card_table("Change per 10 °C among days of the same home and calendar month", "t_wm",
         note("Mean of the estimates for individual homes with a 95% confidence interval, after accounting for humidity.")),
       h4(class = "mt-4", "Could sensor errors explain these differences?"),
       card_plot("Change produced by the sensors alone, against the observed change", "p_sim", height = "430px",
-        reads("blue bars show the range that the sensors alone produced when infiltration was held constant, and orange bands show the range of observed changes in estimates from PM2.5 readings.",
+        reads("blue bars show the range that the sensors alone produced when infiltration was held constant, and orange bands show the range of observed changes across the ways of estimating it (all estimators in Europe, estimates from PM2.5 readings in the United States).",
               paste0("In Europe the sensors alone changed the estimate by ", spts(min(sim_main$europe_min)), " to ", spts(max(sim_main$europe_max)),
                      " percentage points, so they cannot produce the European increase. In the United States they produced up to ", spts(max(sim_main$us_max)),
                      " points, as large as the increase observed there, and the estimate from particle numbers barely changed (", spts(us_count),
@@ -895,7 +895,7 @@ ui <- page_navbar(
         step("Air exchange from CO2",
           p("When occupants leave or go to sleep, indoor CO2 declines towards the outdoor level at a rate set by air exchange. We estimated that rate for each home from repeated declines.",
             "Two halves of each home's events agreed with a reliability of ", fmt(pma$co2_reliability[1]), " in ", pma$co2_reliability_homes[1],
-            " homes. This describes repeatability and not accuracy."))),
+            " North American homes with six or more declines. This describes repeatability and not accuracy."))),
       layout_columns(col_widths = c(5, 7),
         card_plot("How quickly outdoor air replaces indoor air, cold season", "p_model_aer", height = "380px",
           reads("in both regions the estimate from CO2 was more than twice the model's prediction.")),

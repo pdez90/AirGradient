@@ -1514,7 +1514,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "a80b19a2d941753f69015b9d4e9bd554"
+      "checksum": "0222d1380fad73ac05af8ac892d43d85"
     },
     "data/behaviour_groups.csv": {
       "checksum": "b89df2bcb38f0b6728c99161a1ed329b"
@@ -1540,11 +1540,11 @@
     "data/heat_outdoor_signature.csv": {
       "checksum": "5da1a2dd2d56d6d19870ad3837dadeeb"
     },
-    "data/heat_region_models.csv": {
-      "checksum": "3ff370ded1ee5aa46dc365719c09a339"
-    },
     "data/heat_region.csv": {
       "checksum": "4915269da0f6fbc6b46262a5607a2e18"
+    },
+    "data/heat_region_models.csv": {
+      "checksum": "3ff370ded1ee5aa46dc365719c09a339"
     },
     "data/heat_versions.csv": {
       "checksum": "b3023125e48e473dabd7170c4b944499"
@@ -1579,11 +1579,14 @@
     "data/overheat_region.csv": {
       "checksum": "c67688648564fc007da205aaf9480d5a"
     },
+    "data/pa_same_period.csv": {
+      "checksum": "36086e038157341a49b9cf1b99cf6ff4"
+    },
     "data/pa_same_period_class.csv": {
       "checksum": "ff48bf3a8c2407a755113b2320c8903a"
     },
-    "data/pa_same_period.csv": {
-      "checksum": "36086e038157341a49b9cf1b99cf6ff4"
+    "data/paper_calibration_groups.csv": {
+      "checksum": "82b6b1ea670f9a488239997dd3902899"
     },
     "data/paper_export_info.txt": {
       "checksum": "5ee29153948ec2227ad6575fe6204d00"
@@ -1600,11 +1603,20 @@
     "data/paper_floor_treatments.csv": {
       "checksum": "a26c13294a64c5fa9656b5618778c161"
     },
+    "data/paper_health_modification.csv": {
+      "checksum": "7267f8bcaf68d33a12d5d7ffbcd1d670"
+    },
+    "data/paper_health_sensitivity.csv": {
+      "checksum": "43a63f56afeb86a96ba6d6c90a1ab089"
+    },
     "data/paper_method_error.csv": {
       "checksum": "b864d45462c299d52250698dbccfa92c"
     },
     "data/paper_model_air_exchange.csv": {
       "checksum": "86dd012a0176a4447b62f3b61e5b41a6"
+    },
+    "data/paper_regulation.csv": {
+      "checksum": "6af46ef867ebe3d5dbe18f8379365860"
     },
     "data/paper_regulation_change.csv": {
       "checksum": "7965f73678b000dc3455632e01466f5a"
@@ -1612,8 +1624,8 @@
     "data/paper_regulation_error.csv": {
       "checksum": "28d55bea786c85b56abfcfd808890cbc"
     },
-    "data/paper_regulation.csv": {
-      "checksum": "6af46ef867ebe3d5dbe18f8379365860"
+    "data/paper_season_temperature.csv": {
+      "checksum": "fbb5efa1d0e0967bd1cf7583a8d600f3"
     },
     "data/paper_simulation.csv": {
       "checksum": "862327edcd704b6703c1aee4778c7162"

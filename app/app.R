@@ -135,7 +135,7 @@ est1 <- function(x) as.numeric(sub(" .*", "", sub("^\\+", "", x)))   # leading e
 share <- function(x) paste0(round(100 * x), "%")                       # an infiltration factor shown as a share
 pts <- function(x) paste0(round(100 * x), " percentage points")
 est_lab <- function(e) {                                              # plain-language names of the estimators
-  m <- c("EPA-corrected, all homes" = "Corrected PM2.5, all homes", "EPA-corrected, common sample" = "Corrected PM2.5",
+  m <- c("EPA-corrected, all homes" = "Corrected PM2.5, all homes", "EPA-corrected, common sample" = "Corrected PM2.5, homes with every measure",
          "raw" = "Uncorrected PM2.5", "raw, outdoor raw 10 or more" = "Uncorrected PM2.5, days with outdoor PM2.5 of 10 µg/m³ or more",
          "raw, homes under the floor on fewer than 25% of days" = "Uncorrected PM2.5, homes that rarely read near zero",
          "raw, outdoor levels matched across ranges" = "Uncorrected PM2.5, outdoor levels matched across temperatures",

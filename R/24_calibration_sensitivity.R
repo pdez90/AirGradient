@@ -154,6 +154,7 @@ exf   <- file.path(rdir, "openaq", "excluded_pairs.csv")
 excl  <- if (file.exists(exf)) read.csv(exf, stringsAsFactors = FALSE) else data.frame(location_id = integer(0))
 
 con <- dbConnect(duckdb::duckdb())
+dbExecute(con, "SET threads TO 1")   # deterministic: parallel summation order otherwise changes the last rounded digit between runs
 q <- function(sql, ...) invisible(dbExecute(con, sprintf(sql, ...)))
 g <- function(sql, ...) dbGetQuery(con, sprintf(sql, ...))
 q("CREATE MACRO epa(pa, rh) AS CASE
@@ -253,8 +254,16 @@ print(bt, row.names = FALSE)
 tdir <- file.path(rdir, "openaq", "cache", "tiles")
 if (nrow(excl) && dir.exists(tdir)) {
   ids <- pairs$ref_location_id[match(excl$location_id, pairs$location_id)]
+  # Metadata cache: the tile cache can hold several records per location with different names, and which one is found
+  # first depends on file order, so resolved metadata are frozen in a cache file and reused. Delete the file or set
+  # OPENAQ_META_REFRESH=1 to rebuild it from the tiles.
+  mcache <- file.path(rdir, "openaq", "excluded_pairs_metadata_cache.csv")
   meta <- list()
-  for (f in list.files(tdir, full.names = TRUE)) {
+  if (file.exists(mcache) && Sys.getenv("OPENAQ_META_REFRESH") != "1") {
+    mc <- read.csv(mcache, stringsAsFactors = FALSE)
+    for (i in seq_len(nrow(mc))) meta[[as.character(mc$ref_location_id[i])]] <- mc[i, ]
+  }
+  for (f in if (all(as.character(ids) %in% names(meta))) character(0) else sort(list.files(tdir, full.names = TRUE), method = "radix")) {
     r <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
     for (x in r$results) if (x$id %in% ids && is.null(meta[[as.character(x$id)]])) {
       `%||%` <- function(a, b) if (is.null(a)) b else a
@@ -265,6 +274,9 @@ if (nrow(excl) && dir.exists(tdir)) {
     }
   }
   if (length(meta)) {
+    mtab <- do.call(rbind, meta); mtab <- mtab[order(mtab$ref_location_id), ]
+    if (!file.exists(mcache) || Sys.getenv("OPENAQ_META_REFRESH") == "1" || nrow(mtab) > nrow(read.csv(mcache)))
+      write.csv(mtab, mcache, row.names = FALSE)
     em <- merge(cbind(excl[, c("location_id", "country", "provider", "dist_m", "r2", "reason")], ref_location_id = ids),
                 do.call(rbind, meta), by = "ref_location_id", all.x = TRUE, suffixes = c("", "_openaq"))
     write.csv(em, file.path(sdir, "excluded_pairs_metadata.csv"), row.names = FALSE)

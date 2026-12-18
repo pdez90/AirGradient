@@ -5,8 +5,12 @@
 #   0. Daily outdoor temperature for each paired outdoor PurpleAir sensor, from the archive (outdoor_temperature files).
 #      PurpleAir's temperature sensor sits inside the housing and reads warm, so PurpleAir's own correction of -8 F is applied.
 #   1. Home-days with 18 or more paired hours: EPA-corrected and raw (CF=1) PM2.5 indoors and outdoors, outdoor temperature.
-#      Sensor generation cannot be identified from particle counts, because the archive holds no count channels (script 91,
-#      part 4). The stand-ins are the year in which the indoor sensor first appears and how often it reads under 1 ug/m3.
+#      The archive holds no count channels (script 91, part 4), so the stand-ins for sensor generation are the year in which the
+#      indoor sensor first appears and how often it reads under 1 ug/m3. In addition, the Plantower generation of each OUTDOOR
+#      sensor comes from 0.3 and 0.5 um particle counts pulled separately from EPA RSIG (PMS_VERSIONS; 23 quarterly three-hour
+#      snapshots, January 2020 to July 2025, outdoor sensors only): a channel is the PMS5003 variant ("PMS-U") when its 0.5/0.3 um
+#      count ratio exceeds 0.4 (Searle et al. 2023). Homes are split by the generation of their outdoor partner, and indoor
+#      sensors that also reported as outdoor sensors at a snapshot keep that label (the module travels with the unit).
 #   2. One infiltration slope per home and temperature range (below 10, 10-20, 20 C or more), as script 89: EPA-corrected,
 #      raw, raw on days with outdoor raw 10 or more, raw in homes rarely under the floor, raw with outdoor levels matched
 #      across ranges, censored (Tobit) regression. Change from below 10 C to 20 C or more within homes, for all homes and by
@@ -17,8 +21,8 @@
 #      a US regulatory monitor (pooled, and split by how often a sensor reads under 1 at 3-10 ug/m3).
 #   5. Simulated health association, as script 106 (no building model for PurpleAir homes): apparent ratio of the estimate on
 #      days at 20 C or more to that below 10 C when the effect per unit of indoor exposure is the same on every day.
-# Not possible with these data: a particle-count estimate and the count-based calibration of Lunderberg et al. (2023), because
-# the archive has no particle counts.
+# Not possible with these data: a particle-count estimate and the count-based calibration of Lunderberg et al. (2023). Both need
+# hourly counts from the indoor and outdoor sensors through the record; the RSIG counts are outdoor-only snapshots (12 hours a year).
 # Inputs : purpleair_same_period/hourly_v2/*.parquet (29, 62), PurpleAir archive (PA_DIR, *_outdoor_temperature.txt),
 #          ref/aqs_hourly.csv.gz (05)
 # Outputs: purpleair_same_period/out_temp_day/*.parquet (cache);
@@ -65,9 +69,15 @@ d <- g("WITH x AS (SELECT CAST(in_st AS VARCHAR) AS location_id, CAST(out_st AS 
         SELECT location_id, CAST(date AS VARCHAR) AS date, any_value(out_st) AS out_st, median(lon) AS lon, avg(in_pm) AS in_pm, avg(out_pm) AS out_pm, avg(in_raw) AS in_raw, avg(out_raw) AS out_raw
         FROM x GROUP BY 1, 2 HAVING count(*) >= 18", hv, CAP, CAP)
 fi <- g("SELECT CAST(in_st AS VARCHAR) AS location_id, year(min(h)) AS first_year FROM read_parquet('%s') GROUP BY 1", hv)
+vf <- path.expand(Sys.getenv("PMS_VERSIONS", file.path(pa_dir, "pms_version", "rsig", "rsig_versions_by_sensor.csv")))
+pv <- if (file.exists(vf)) read.csv(vf, colClasses = c(sensor_index = "character")) else NULL; if (is.null(pv)) cat("   No Plantower generation file (", vf, "); the generation splits are skipped\n")
+GO <- "outdoor sensor original Plantower at every snapshot"; GU <- "outdoor sensor with a PMS-U channel"; GN <- "outdoor sensor not classified"
+IO <- "indoor sensor original Plantower (counts from an outdoor period)"; IU <- "indoor sensor with a PMS-U channel (counts from an outdoor period)"
 d <- d[d$in_pm >= -5 & d$in_pm <= CAP & d$out_pm >= -5 & d$out_pm <= CAP, ]
 d$out_temp <- tp$out_temp[match(paste(d$out_st, d$date), paste(tp$out_st, tp$date))]; n_all <- nrow(d); d <- d[is.finite(d$out_temp) & d$out_temp > -45 & d$out_temp < 50, ]
 d$first_year <- fi$first_year[match(d$location_id, fi$location_id)]; d$cohort <- ifelse(d$first_year <= 2020, "sensor first seen 2018-2020", ifelse(d$first_year <= 2022, "sensor first seen 2021-2022", "sensor first seen 2023 or later"))
+vlab <- function(id, o, u, n) if (is.null(pv)) rep(NA_character_, length(id)) else ifelse(id %in% pv$sensor_index[pv$any_U == 0], o, ifelse(id %in% pv$sensor_index[pv$any_U == 1], u, n))
+d$ogen <- vlab(d$out_st, GO, GU, GN); d$ogen <- ave(d$ogen, d$location_id, FUN = function(v) names(which.max(table(v)))); d$igen <- vlab(d$location_id, IO, IU, NA_character_)   # home's main outdoor partner
 d$mo <- as.integer(substr(d$date, 6, 7)); d$sea <- ifelse(d$mo %in% c(11, 12, 1, 2, 3), "cold", ifelse(d$mo %in% 5:9, "warm", NA)); d$hm <- paste(d$location_id, substr(d$date, 1, 7))
 d$broad <- cut(d$out_temp, c(-Inf, 10, 20, Inf), c("below 10", "10-20", "20 or more"), right = FALSE); rngs <- levels(d$broad)
 d$cens <- d$in_raw < FLOOR; d$fshare <- ave(as.numeric(d$cens), d$location_id); d$fgroup <- ifelse(d$fshare < LOW, "under the floor on fewer than 25% of days", "under the floor on 25% of days or more")
@@ -77,6 +87,8 @@ hs <- d[!duplicated(d$location_id), ]
 t0s <- rbind(data.frame(group = "all homes", homes = nrow(hs)), setNames(as.data.frame(table(hs$cohort)), c("group", "homes")), setNames(as.data.frame(table(hs$fgroup)), c("group", "homes")), setNames(as.data.frame(table(hs$west)), c("group", "homes")))
 t0s$home_days <- c(nrow(d), tapply(d$location_id, d$cohort, length), tapply(d$location_id, d$fgroup, length), tapply(d$location_id, d$west, length))
 t0s$pct_days_indoor_raw_under_1 <- round(100 * c(mean(d$cens), tapply(d$cens, d$cohort, mean), tapply(d$cens, d$fgroup, mean), tapply(d$cens, d$west, mean)))
+if (!is.null(pv)) { gv <- c("ogen", "igen"); for (v in gv) { k <- !is.na(d[[v]]); hk <- !is.na(hs[[v]])
+  t0s <- rbind(t0s, data.frame(group = names(table(hs[[v]][hk])), homes = as.vector(table(hs[[v]][hk])), home_days = as.vector(tapply(d$location_id[k], d[[v]][k], length)), pct_days_indoor_raw_under_1 = as.vector(round(100 * tapply(d$cens[k], d[[v]][k], mean))))) } }
 cat("\n1. Sample:\n"); print(t0s, row.names = FALSE); write.csv(t0s, file.path(odir, "pa_core_sample.csv"), row.names = FALSE)
 cat("\n   Median daily outdoor temperature (C) by month, as a check on the temperature source:\n"); print(round(tapply(d$out_temp, d$mo, median), 1))
 cat("\n   Median outdoor PM2.5 (EPA-corrected and raw) and share of days with indoor raw under 1, by temperature range:\n")
@@ -92,9 +104,9 @@ est <- list("EPA-corrected, common sample" = function(z) wsl(z$in_pm, z$out_pm),
             "raw, outdoor raw 10 or more" = function(z) { z <- z[z$out_raw >= 10, ]; wsl(z$in_raw, z$out_raw) },
             "raw, homes under the floor on fewer than 25% of days" = function(z) if (z$fshare[1] < LOW) wsl(z$in_raw, z$out_raw) else NA_real_,
             "raw, outdoor levels matched across ranges" = mat1, "censored (Tobit), per home" = function(z) tob(z$in_raw, z$out_raw))
-cols <- c("location_id", "broad", "in_pm", "out_pm", "in_raw", "out_raw", "fshare", "cohort", "fgroup", "west")
+cols <- c("location_id", "broad", "in_pm", "out_pm", "in_raw", "out_raw", "fshare", "cohort", "fgroup", "west", "ogen", "igen")
 slopes <- function(src, es) do.call(rbind, lapply(split(src[, cols], list(src$location_id, src$broad), drop = TRUE), function(z) data.frame(estimator = names(es), location_id = z$location_id[1], range = as.character(z$broad[1]),
-  b = vapply(es, function(e) e(z), numeric(1)), cohort = z$cohort[1], fgroup = z$fgroup[1], west = z$west[1], row.names = NULL)))
+  b = vapply(es, function(e) e(z), numeric(1)), cohort = z$cohort[1], fgroup = z$fgroup[1], west = z$west[1], ogen = z$ogen[1], igen = z$igen[1], row.names = NULL)))
 ph <- rbind(slopes(x, list("EPA-corrected, all homes" = est[[1]])), slopes(cs, est)); ph <- ph[ok(ph$b), ]; say(format(nrow(ph), big.mark = ","), " home-range slopes")
 change <- function(z, grp) do.call(rbind, lapply(split(z, z$estimator, drop = TRUE), function(e) { w <- merge(e[e$range == rngs[1], c("location_id", "b")], e[e$range == rngs[3], c("location_id", "b")], by = "location_id", suffixes = c("_c", "_w")); dm <- w$b_w - w$b_c
   md <- function(r) if (any(e$range == r)) round(median(e$b[e$range == r]), 3) else NA
@@ -102,8 +114,10 @@ change <- function(z, grp) do.call(rbind, lapply(split(z, z$estimator, drop = TR
              change_below_10_to_20_or_more = ci(dm), pct_homes_rising = if (nrow(w)) round(100 * mean(dm > 0)) else NA) }))
 eo <- c("EPA-corrected, all homes", names(est)); ord <- function(t) t[order(match(t$estimator, eo)), ]
 t2 <- ord(change(ph, "all homes"))
-for (v in c("cohort", "fgroup", "west")) for (l in sort(unique(ph[[v]]))) t2 <- rbind(t2, ord(change(ph[ph[[v]] == l & !grepl("fewer than 25%", ph$estimator), ], l)))
+for (v in c("cohort", "fgroup", "west", "ogen", "igen")) for (l in sort(unique(ph[[v]]))) t2 <- rbind(t2, ord(change(ph[ph[[v]] %in% l & !grepl("fewer than 25%", ph$estimator), ], l)))
 t2 <- rbind(t2, ord(change(ph[ph$cohort == "sensor first seen 2018-2020" & grepl("fewer than 25%", ph$fgroup) & !grepl("fewer than 25%", ph$estimator), ], "first seen 2018-2020 and rarely under the floor")))
+if (!is.null(pv)) { t2 <- rbind(t2, ord(change(ph[ph$ogen %in% GO & grepl("fewer than 25%", ph$fgroup) & !grepl("fewer than 25%", ph$estimator), ], "outdoor sensor original at every snapshot and rarely under the floor")))
+  t2 <- rbind(t2, ord(change(ph[ph$ogen %in% GO & ph$cohort == "sensor first seen 2018-2020" & !grepl("fewer than 25%", ph$estimator), ], "outdoor sensor original at every snapshot and indoor first seen 2018-2020"))) }
 cat("\n2. One slope per home and temperature range (median across homes; change within homes, 95% interval). November-March and May-September days.\n   (AirGradient United States, script 89: EPA-corrected +0.08, raw +0.11, homes rarely at the floor +0.11 with an interval including zero; Europe +0.26 to +0.38)\n")
 print(t2, row.names = FALSE); write.csv(t2, file.path(odir, "pa_core_temperature_change.csv"), row.names = FALSE)
 
@@ -115,8 +129,9 @@ fe1 <- function(z, yv, xv) { tb <- table(z$hm); z <- z[z$hm %in% names(tb)[tb >=
 meas <- list("EPA-corrected PM2.5" = c("in_pm", "out_pm"), "raw PM2.5" = c("in_raw", "out_raw"))
 grp3 <- list("all homes" = function(z) rep(TRUE, nrow(z)), "sensor first seen 2018-2020" = function(z) z$first_year <= 2020, "sensor first seen 2021-2022" = function(z) z$first_year %in% 2021:2022,
              "sensor first seen 2023 or later" = function(z) z$first_year >= 2023, "under the floor on fewer than 25% of days" = function(z) z$fshare < LOW, "under the floor on 25% of days or more" = function(z) z$fshare >= LOW)
+if (!is.null(pv)) grp3 <- c(grp3, setNames(list(function(z) z$ogen %in% GO, function(z) z$ogen %in% GU, function(z) z$igen %in% IO), c(GO, GU, IO)))
 t3 <- NULL
-for (gn in names(grp3)) for (m in names(meas)) for (sub in c("all months", "May-September")) { z <- d[grp3[[gn]](d) & (sub == "all months" | d$mo %in% 5:9), c("location_id", "hid", "hm", "out_temp", meas[[m]])]
+for (gn in names(grp3)) for (m in names(meas)) for (sub in c("all months", "May-September")) { z <- d[grp3[[gn]](d) & (sub == "all months" | d$mo %in% 5:9), c("location_id", "hid", "hm", "out_temp", meas[[m]])]; if (!nrow(z)) next
   fits <- Filter(Negate(is.null), lapply(split(z, z$location_id), fe1, yv = meas[[m]][1], xv = meas[[m]][2])); if (length(fits) < MIN_HOMES) next
   d10 <- sapply(fits, `[[`, "d10"); lim <- quantile(d10, c(0.025, 0.975)); dw <- pmin(pmax(d10, lim[1]), lim[2])
   M <- do.call(rbind, lapply(fits, `[[`, "M")); y <- unlist(lapply(fits, `[[`, "y")); id <- unlist(lapply(fits, `[[`, "id"))
@@ -164,6 +179,9 @@ if (file.exists(af)) {
     list(tab = tab, med = med, draw = draw) }
   resp[["all sensors"]] <- build(cd, "all sensors")
   if (all(table(factor(cd$group[!duplicated(cd$out_st)], c("rarely under 1", "often under 1"))) >= 3)) for (gl in c("rarely under 1", "often under 1")) resp[[gl]] <- build(cd[cd$group %in% gl, ], gl)
+  if (!is.null(pv)) { cd$vgroup <- vlab(cd$out_st, "original Plantower", "PMS-U", NA_character_); nv <- table(factor(cd$vgroup[!duplicated(cd$out_st)], c("original Plantower", "PMS-U")))
+    cat("   Sensors beside regulatory monitors by Plantower generation (counts):", paste(names(nv), nv, collapse = ", "), "\n")
+    if (all(nv >= 3)) for (gl in names(nv)) resp[[gl]] <- build(cd[cd$vgroup %in% gl, ], gl) }
   resp <- Filter(Negate(is.null), resp)
 }
 if (length(resp)) {
@@ -179,6 +197,7 @@ if (length(resp)) {
       ifelse(p < 260, (0.69 * w2 + 0.786 * (1 - w2)) * p - 0.0862 * rh * (1 - w2) + 2.966 * w2 + 5.75 * (1 - w2) + 8.84e-4 * p^2 * w2, 2.966 + 0.69 * p + 8.84e-4 * p^2)))) }
   es <- list("raw" = function(z) wsl(z$yi, z$xo), "EPA-corrected" = function(z) wsl(epa(z$yi, z$in_rh), epa(z$xo, z$out_rh)), "raw, outdoor raw 10 or more" = function(z) { z <- z[z$xo >= 10, ]; wsl(z$yi, z$xo) }, "censored (Tobit)" = function(z) tob(z$yi, z$xo))
   pairs <- data.frame(indoor = "all sensors", outdoor = "all sensors"); if (all(c("rarely under 1", "often under 1") %in% names(resp))) pairs <- rbind(pairs, data.frame(indoor = c("rarely under 1", "often under 1", "often under 1"), outdoor = c("rarely under 1", "rarely under 1", "often under 1")))
+  if (all(c("original Plantower", "PMS-U") %in% names(resp))) pairs <- rbind(pairs, data.frame(indoor = c("original Plantower", "PMS-U", "original Plantower", "PMS-U"), outdoor = c("original Plantower", "original Plantower", "PMS-U", "PMS-U")))
   scen <- merge(expand.grid(F_true = c(0.1, 0.3, 0.5, 0.7), S = c(0, 2), version = c("median response", "resampled response"), stringsAsFactors = FALSE), pairs, by = NULL)
   kx <- split(seq_len(nrow(xs)), list(xs$location_id, xs$broad), drop = TRUE); lid <- sapply(kx, function(i) xs$hid[i[1]]); lrg <- sapply(kx, function(i) as.character(xs$broad[i[1]]))
   rec <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) { s <- scen[i, ]; f <- if (s$version == "median response") "med" else "draw"
@@ -227,7 +246,7 @@ health <- function(x, lab) { x <- x[!is.na(x$sea), ]; if (length(unique(x$hid)) 
                estimate_20_or_more = qi(c(full[4], bt[, 4])), apparent_ratio_warm_to_cold = qi(c(full[4] / full[2], bt[, 4] / bt[, 2]))) })) }
 cat("\n5. Simulated health association in PurpleAir homes: expected estimate over beta when the effect per unit of indoor exposure is the same on every day (true ratio = 1).\n   (AirGradient, script 106: Europe 2.75 for outdoor PM2.5 alone and about 1.2 with the seasonal factor; United States 1.68 and 0.94)\n")
 hc <- c("hid", "date", "mo", "sea", "broad", "in_pm", "out_pm")
-t6 <- rbind(health(d[, hc], "all homes"), health(d[d$fshare < LOW, hc], "homes under the floor on fewer than 25% of days"), health(d[d$first_year <= 2020, hc], "sensor first seen 2018-2020"))
+t6 <- rbind(health(d[, hc], "all homes"), health(d[d$fshare < LOW, hc], "homes under the floor on fewer than 25% of days"), health(d[d$first_year <= 2020, hc], "sensor first seen 2018-2020"), if (!is.null(pv)) health(d[d$ogen %in% GO, hc], GO))
 print(t6, row.names = FALSE); write.csv(t6, file.path(odir, "pa_core_health.csv"), row.names = FALSE)
 cat("\nReading: the 'true' exposure rests on sensor-derived factors by temperature range, so part 5 inherits any sensor artefact found in part 4.\n")
 cat("\nFiles in", odir, "\n"); options(op)

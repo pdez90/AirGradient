@@ -1,0 +1,21 @@
+"estimator","indoor_sensor","scenarios","simulated_change_min","simulated_change_max"
+"EPA-corrected","PMS-U",32,-0.02,0.132
+"censored (Tobit)","PMS-U",30,-0.102,0.06
+"raw","PMS-U",32,-0.023,0.055
+"raw, outdoor raw 10 or more","PMS-U",32,-0.126,0.275
+"EPA-corrected","all sensors",16,-0.012,0.092
+"censored (Tobit)","all sensors",16,-0.02,0.071
+"raw","all sensors",16,-0.009,0.075
+"raw, outdoor raw 10 or more","all sensors",16,0.015,0.105
+"EPA-corrected","often under 1",32,-0.016,0.126
+"censored (Tobit)","often under 1",30,-0.106,0.062
+"raw","often under 1",32,-0.017,0.052
+"raw, outdoor raw 10 or more","often under 1",32,-0.127,0.244
+"EPA-corrected","original Plantower",32,-0.123,0.309
+"censored (Tobit)","original Plantower",32,-0.167,0.259
+"raw","original Plantower",32,-0.17,0.259
+"raw, outdoor raw 10 or more","original Plantower",26,0.011,0.359
+"EPA-corrected","rarely under 1",16,-0.012,0.091
+"censored (Tobit)","rarely under 1",16,-0.023,0.07
+"raw","rarely under 1",16,-0.009,0.07
+"raw, outdoor raw 10 or more","rarely under 1",16,0.011,0.109

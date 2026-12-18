@@ -1,0 +1,91 @@
+"homes_group","estimator","median_below_10","median_20_or_more","homes_both","change_below_10_to_20_or_more","pct_homes_rising"
+"all homes","EPA-corrected, all homes",0.136,0.26,2129,"+0.136 (0.125 to 0.148)",72
+"all homes","EPA-corrected, common sample",0.132,0.234,2109,"+0.135 (0.124 to 0.147)",72
+"all homes","raw",0.156,0.297,2129,"+0.162 (0.152 to 0.173)",78
+"all homes","raw, outdoor raw 10 or more",0.139,0.254,1185,"+0.129 (0.114 to 0.145)",69
+"all homes","raw, homes under the floor on fewer than 25% of days",0.223,0.415,779,"+0.195 (0.174 to 0.216)",79
+"all homes","raw, outdoor levels matched across ranges",0.144,0.316,1636,"+0.181 (0.167 to 0.194)",78
+"all homes","censored (Tobit), per home",0.232,0.347,1962,"+0.118 (0.105 to 0.132)",69
+"sensor first seen 2018-2020","EPA-corrected, all homes",0.136,0.208,929,"+0.110 (0.095 to 0.126)",67
+"sensor first seen 2018-2020","EPA-corrected, common sample",0.13,0.203,929,"+0.110 (0.095 to 0.126)",67
+"sensor first seen 2018-2020","raw",0.158,0.262,940,"+0.138 (0.123 to 0.153)",75
+"sensor first seen 2018-2020","raw, outdoor raw 10 or more",0.137,0.22,574,"+0.119 (0.098 to 0.139)",67
+"sensor first seen 2018-2020","raw, outdoor levels matched across ranges",0.149,0.295,757,"+0.169 (0.150 to 0.188)",75
+"sensor first seen 2018-2020","censored (Tobit), per home",0.22,0.299,895,"+0.091 (0.073 to 0.110)",65
+"sensor first seen 2021-2022","EPA-corrected, all homes",0.129,0.255,790,"+0.152 (0.132 to 0.171)",75
+"sensor first seen 2021-2022","EPA-corrected, common sample",0.129,0.245,772,"+0.149 (0.129 to 0.168)",75
+"sensor first seen 2021-2022","raw",0.154,0.3,776,"+0.169 (0.150 to 0.188)",79
+"sensor first seen 2021-2022","raw, outdoor raw 10 or more",0.137,0.26,382,"+0.128 (0.099 to 0.157)",71
+"sensor first seen 2021-2022","raw, outdoor levels matched across ranges",0.137,0.316,556,"+0.183 (0.158 to 0.208)",80
+"sensor first seen 2021-2022","censored (Tobit), per home",0.247,0.375,702,"+0.123 (0.099 to 0.146)",71
+"sensor first seen 2023 or later","EPA-corrected, all homes",0.149,0.358,410,"+0.166 (0.138 to 0.193)",75
+"sensor first seen 2023 or later","EPA-corrected, common sample",0.145,0.32,408,"+0.167 (0.139 to 0.194)",75
+"sensor first seen 2023 or later","raw",0.155,0.371,413,"+0.206 (0.180 to 0.233)",82
+"sensor first seen 2023 or later","raw, outdoor raw 10 or more",0.146,0.313,229,"+0.157 (0.120 to 0.194)",73
+"sensor first seen 2023 or later","raw, outdoor levels matched across ranges",0.151,0.353,323,"+0.205 (0.176 to 0.233)",80
+"sensor first seen 2023 or later","censored (Tobit), per home",0.239,0.419,365,"+0.176 (0.142 to 0.209)",73
+"under the floor on 25% of days or more","EPA-corrected, all homes",0.11,0.191,1362,"+0.119 (0.106 to 0.131)",70
+"under the floor on 25% of days or more","EPA-corrected, common sample",0.109,0.189,1348,"+0.118 (0.105 to 0.130)",69
+"under the floor on 25% of days or more","raw",0.126,0.237,1350,"+0.144 (0.132 to 0.156)",77
+"under the floor on 25% of days or more","raw, outdoor raw 10 or more",0.113,0.186,758,"+0.113 (0.095 to 0.130)",68
+"under the floor on 25% of days or more","raw, outdoor levels matched across ranges",0.118,0.246,1045,"+0.158 (0.144 to 0.173)",78
+"under the floor on 25% of days or more","censored (Tobit), per home",0.215,0.3,1188,"+0.087 (0.070 to 0.104)",65
+"under the floor on fewer than 25% of days","EPA-corrected, all homes",0.2,0.39,767,"+0.168 (0.146 to 0.190)",75
+"under the floor on fewer than 25% of days","EPA-corrected, common sample",0.194,0.36,761,"+0.167 (0.145 to 0.188)",75
+"under the floor on fewer than 25% of days","raw",0.223,0.415,779,"+0.195 (0.174 to 0.216)",79
+"under the floor on fewer than 25% of days","raw, outdoor raw 10 or more",0.207,0.357,427,"+0.159 (0.128 to 0.189)",72
+"under the floor on fewer than 25% of days","raw, outdoor levels matched across ranges",0.214,0.431,591,"+0.221 (0.195 to 0.247)",77
+"under the floor on fewer than 25% of days","censored (Tobit), per home",0.263,0.426,774,"+0.166 (0.144 to 0.188)",74
+"east of 114 W","EPA-corrected, all homes",0.106,0.261,456,"+0.130 (0.106 to 0.155)",75
+"east of 114 W","EPA-corrected, common sample",0.103,0.213,438,"+0.125 (0.101 to 0.148)",74
+"east of 114 W","raw",0.105,0.273,448,"+0.171 (0.146 to 0.196)",83
+"east of 114 W","raw, outdoor raw 10 or more",0.091,0.26,302,"+0.142 (0.113 to 0.172)",75
+"east of 114 W","raw, outdoor levels matched across ranges",0.089,0.258,368,"+0.172 (0.143 to 0.201)",80
+"east of 114 W","censored (Tobit), per home",0.2,0.324,402,"+0.111 (0.078 to 0.143)",69
+"west of 114 W","EPA-corrected, all homes",0.142,0.26,1670,"+0.138 (0.125 to 0.151)",71
+"west of 114 W","EPA-corrected, common sample",0.139,0.244,1668,"+0.138 (0.125 to 0.151)",71
+"west of 114 W","raw",0.165,0.304,1678,"+0.160 (0.148 to 0.172)",76
+"west of 114 W","raw, outdoor raw 10 or more",0.149,0.249,880,"+0.125 (0.106 to 0.143)",67
+"west of 114 W","raw, outdoor levels matched across ranges",0.157,0.333,1265,"+0.184 (0.169 to 0.199)",77
+"west of 114 W","censored (Tobit), per home",0.239,0.357,1558,"+0.120 (0.105 to 0.135)",68
+"outdoor sensor not classified","EPA-corrected, all homes",0.137,0.455,33,"+0.134 (-0.014 to 0.282)",76
+"outdoor sensor not classified","EPA-corrected, common sample",0.126,0.311,32,"+0.140 (-0.013 to 0.293)",78
+"outdoor sensor not classified","raw",0.132,0.373,34,"+0.208 (0.081 to 0.335)",79
+"outdoor sensor not classified","raw, outdoor raw 10 or more",0.091,0.339,16,"+0.223 (0.076 to 0.371)",94
+"outdoor sensor not classified","raw, outdoor levels matched across ranges",0.099,0.427,20,"+0.215 (0.113 to 0.318)",85
+"outdoor sensor not classified","censored (Tobit), per home",0.196,0.38,33,"+0.165 (-0.001 to 0.330)",67
+"outdoor sensor original Plantower at every snapshot","EPA-corrected, all homes",0.134,0.252,1848,"+0.135 (0.123 to 0.147)",72
+"outdoor sensor original Plantower at every snapshot","EPA-corrected, common sample",0.13,0.233,1837,"+0.135 (0.123 to 0.146)",72
+"outdoor sensor original Plantower at every snapshot","raw",0.155,0.296,1858,"+0.162 (0.150 to 0.173)",78
+"outdoor sensor original Plantower at every snapshot","raw, outdoor raw 10 or more",0.14,0.255,1096,"+0.131 (0.115 to 0.147)",69
+"outdoor sensor original Plantower at every snapshot","raw, outdoor levels matched across ranges",0.145,0.319,1491,"+0.183 (0.169 to 0.197)",78
+"outdoor sensor original Plantower at every snapshot","censored (Tobit), per home",0.229,0.34,1718,"+0.118 (0.103 to 0.132)",69
+"outdoor sensor with a PMS-U channel","EPA-corrected, all homes",0.154,0.273,248,"+0.146 (0.107 to 0.184)",70
+"outdoor sensor with a PMS-U channel","EPA-corrected, common sample",0.154,0.268,240,"+0.139 (0.100 to 0.177)",69
+"outdoor sensor with a PMS-U channel","raw",0.162,0.296,237,"+0.161 (0.128 to 0.195)",77
+"outdoor sensor with a PMS-U channel","raw, outdoor raw 10 or more",0.129,0.238,73,"+0.079 (0.022 to 0.135)",68
+"outdoor sensor with a PMS-U channel","raw, outdoor levels matched across ranges",0.131,0.247,125,"+0.149 (0.095 to 0.203)",77
+"outdoor sensor with a PMS-U channel","censored (Tobit), per home",0.257,0.391,211,"+0.116 (0.071 to 0.160)",67
+"indoor sensor original Plantower (counts from an outdoor period)","EPA-corrected, all homes",0.245,0.922,16,"+0.111 (-0.060 to 0.283)",50
+"indoor sensor original Plantower (counts from an outdoor period)","EPA-corrected, common sample",0.26,0.275,16,"+0.111 (-0.060 to 0.283)",50
+"indoor sensor original Plantower (counts from an outdoor period)","raw",0.334,0.347,18,"+0.029 (-0.178 to 0.236)",50
+"indoor sensor original Plantower (counts from an outdoor period)","raw, outdoor levels matched across ranges",0.133,0.536,13,"+0.308 (0.145 to 0.471)",85
+"indoor sensor original Plantower (counts from an outdoor period)","censored (Tobit), per home",0.387,0.398,14,"+0.033 (-0.203 to 0.268)",36
+"first seen 2018-2020 and rarely under the floor","EPA-corrected, all homes",0.18,0.297,422,"+0.140 (0.114 to 0.166)",71
+"first seen 2018-2020 and rarely under the floor","EPA-corrected, common sample",0.172,0.294,422,"+0.140 (0.114 to 0.166)",71
+"first seen 2018-2020 and rarely under the floor","raw",0.211,0.356,430,"+0.165 (0.140 to 0.190)",77
+"first seen 2018-2020 and rarely under the floor","raw, outdoor raw 10 or more",0.192,0.316,248,"+0.146 (0.110 to 0.183)",69
+"first seen 2018-2020 and rarely under the floor","raw, outdoor levels matched across ranges",0.202,0.398,333,"+0.212 (0.179 to 0.245)",74
+"first seen 2018-2020 and rarely under the floor","censored (Tobit), per home",0.248,0.37,427,"+0.140 (0.114 to 0.166)",71
+"outdoor sensor original at every snapshot and rarely under the floor","EPA-corrected, all homes",0.194,0.379,688,"+0.173 (0.151 to 0.195)",76
+"outdoor sensor original at every snapshot and rarely under the floor","EPA-corrected, common sample",0.192,0.355,686,"+0.172 (0.151 to 0.194)",76
+"outdoor sensor original at every snapshot and rarely under the floor","raw",0.222,0.41,704,"+0.198 (0.176 to 0.220)",80
+"outdoor sensor original at every snapshot and rarely under the floor","raw, outdoor raw 10 or more",0.206,0.356,406,"+0.161 (0.130 to 0.191)",73
+"outdoor sensor original at every snapshot and rarely under the floor","raw, outdoor levels matched across ranges",0.213,0.428,555,"+0.229 (0.202 to 0.256)",77
+"outdoor sensor original at every snapshot and rarely under the floor","censored (Tobit), per home",0.26,0.425,699,"+0.171 (0.148 to 0.194)",75
+"outdoor sensor original at every snapshot and indoor first seen 2018-2020","EPA-corrected, all homes",0.134,0.207,914,"+0.112 (0.097 to 0.128)",68
+"outdoor sensor original at every snapshot and indoor first seen 2018-2020","EPA-corrected, common sample",0.128,0.203,914,"+0.112 (0.097 to 0.128)",68
+"outdoor sensor original at every snapshot and indoor first seen 2018-2020","raw",0.157,0.262,925,"+0.140 (0.125 to 0.155)",75
+"outdoor sensor original at every snapshot and indoor first seen 2018-2020","raw, outdoor raw 10 or more",0.137,0.22,568,"+0.117 (0.096 to 0.138)",67
+"outdoor sensor original at every snapshot and indoor first seen 2018-2020","raw, outdoor levels matched across ranges",0.148,0.294,749,"+0.170 (0.151 to 0.189)",75
+"outdoor sensor original at every snapshot and indoor first seen 2018-2020","censored (Tobit), per home",0.218,0.298,881,"+0.094 (0.076 to 0.113)",65

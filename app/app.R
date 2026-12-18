@@ -181,6 +181,30 @@ if (has_paper) {
 
 # newest analyses: calibration groups (script 109), season against temperature (105), health-effect simulation (106, 107)
 has_new <- has_paper && all(c("paper_calibration_groups", "paper_season_temperature", "paper_health_modification", "paper_health_sensitivity") %in% names(D))
+# PurpleAir repeat of the temperature analysis (files written by R/121_export_app_purpleair.R)
+has_pa <- has_paper && all(c("paper_pa_temperature", "paper_pa_within_month", "paper_pa_simulation") %in% names(D))
+has_pa_design <- FALSE; has_pa_gen <- FALSE
+if (has_pa) {
+  pat <- D$paper_pa_temperature; pawm <- D$paper_pa_within_month
+  num3 <- function(x) as.numeric(regmatches(x, gregexpr("-?[0-9.]+", x))[[1]])[1:3]
+  PAT <- function(g, e, col) pat[[col]][pat$homes_group == g & pat$estimator == e][1]
+  PAC <- function(g, e) num3(PAT(g, e, "change_below_10_to_20_or_more"))
+  pa_pts <- function(x, sign = FALSE) { v <- round(100 * x); if (v == 0) v <- 0; paste0(if (v < 0) "−" else if (sign) "+" else "", abs(v)) }
+  pa_all <- PAC("all homes", "EPA-corrected, common sample")
+  pa_sim <- D$paper_pa_simulation; pa_sim <- pa_sim[pa_sim$indoor_sensor == "all sensors" & pa_sim$estimator %in% c("EPA-corrected", "raw", "censored (Tobit)"), ]
+  WM <- function(col) num3(pawm[[col]][pawm$homes_group == "all homes" & pawm$measure == "EPA-corrected PM2.5" & pawm$months == "all months"][1])
+  pa_wm_home <- WM("per_home_change_in_slope_per_10C"); pa_wm_pool <- WM("pooled_change_in_slope_per_10C")
+  PA_ORIG <- "outdoor sensor original Plantower at every snapshot"; PA_UPD <- "outdoor sensor with a PMS-U channel"
+  has_pa_design <- all(c(PA_ORIG, PA_UPD) %in% pat$homes_group)
+  if (has_pa_design) { pa_orig <- PAC(PA_ORIG, "EPA-corrected, all homes"); pa_upd <- PAC(PA_UPD, "EPA-corrected, all homes") }
+  has_pa_gen <- "paper_pa_generation" %in% names(D)
+  if (has_pa_gen) {
+    pag <- D$paper_pa_generation
+    PAG <- function(g, col) pag[[col]][pag$table == "by generation" & pag$subset == "all sensors" & pag$gen == g][1]
+    mix <- pag[pag$table == "mix by floor group" & pag$subset == "all classified sensors" & pag$floor_group == "often under 1", ]
+    pa_upd_often <- round(mix$sensors * mix$pct_pms_u / 100); pa_orig_often <- mix$sensors - pa_upd_often
+  }
+}
 if (has_new) {
   pcg <- D$paper_calibration_groups; pst <- D$paper_season_temperature; phm <- D$paper_health_modification; phs <- D$paper_health_sensitivity
   ci3 <- function(x) t(vapply(regmatches(x, gregexpr("-?[0-9.]+", x)), function(z) as.numeric(z)[1:3], numeric(3)))   # estimate and interval of "2.75 (2.25 to 3.58)"
@@ -740,18 +764,27 @@ ui <- page_navbar(
                  if (cg_ci[cg_us, 2] < 0) ", which cannot be distinguished from zero." else ".")),
         card_table("Change between cold and warm days, by indoor sensor group and outdoor reference group", "t_calgroups",
           note("Mean change within homes with a 95% confidence interval, as shares of outdoor particles. The outdoor reference was built from sensors of a single group. Combinations with fewer than five homes are not shown."))),
+      if (has_pa) tagList(
       h4(class = "mt-4", "Does the U.S. result hold in a second network?"),
       p("We repeated the analysis in U.S. PurpleAir homes, a separate network with many more homes and older sensors.",
-        "In 2,109 homes the share of outdoor particles that remained indoors was 14 percentage points higher (95% CI 12 to 15) on days at 20 °C or more than on days below 10 °C.",
-        "The increase was 16 points with uncorrected readings and 12 points with a method that allows for readings near zero, and it was larger (17 points) in homes that rarely read below 1 µg/m³."),
-      p("When infiltration was held constant, PurpleAir sensors alone produced a change of −1 to +9 points in most scenarios, which is less than the observed increase.",
-        "Among days of the same home and calendar month the evidence was weaker: the average across homes was 8.6 points per 10 °C, but a pooled model gave 3.0 points (95% CI −0.1 to 6.0).",
+        paste0("In ", fmt(PAT("all homes", "EPA-corrected, common sample", "homes_both"), 0), " homes the share of outdoor particles that remained indoors was ",
+               pa_pts(pa_all[1]), " percentage points higher (95% CI ", pa_pts(pa_all[2]), " to ", pa_pts(pa_all[3]), ") on days at 20 °C or more than on days below 10 °C."),
+        paste0("The increase was ", pa_pts(PAC("all homes", "raw")[1]), " points with uncorrected readings and ", pa_pts(PAC("all homes", "censored (Tobit), per home")[1]),
+               " points with a method that allows for readings near zero, and it was larger (", pa_pts(PAC("under the floor on fewer than 25% of days", "EPA-corrected, all homes")[1]),
+               " points) in homes that rarely read below 1 µg/m³.")),
+      p(paste0("When infiltration was held constant, PurpleAir sensors alone produced a change of ", pa_pts(min(pa_sim$simulated_change_min)), " to ", pa_pts(max(pa_sim$simulated_change_max), TRUE),
+               " points across the three estimators, which is less than the observed increase."),
+        paste0("Among days of the same home and calendar month the evidence was weaker: the average across homes was ", fmt(100 * pa_wm_home[1], 1),
+               " points per 10 °C, but a pooled model gave ", fmt(100 * pa_wm_pool[1], 1), " points (95% CI ", fmt(100 * pa_wm_pool[2], 1), " to ", fmt(100 * pa_wm_pool[3], 1), ")."),
         "Taken together, the two networks suggest a real but modest increase in U.S. homes, roughly half the European size. We regard it as likely but not established."),
-      p("The result did not depend on the design of the outdoor sensor. Plantower changed its sensor around 2021, and counts of particles let us tell the two designs apart for outdoor PurpleAir monitors.",
-        "The increase was 14 points (95% CI 12 to 15) in 1,848 homes whose outdoor monitor had the original design and 15 points (11 to 18) in 248 homes with the updated design.",
-        "Outdoor sensors of the updated design read below 1 µg/m³ far more often: 236 of 250 did so in at least a fifth of hours when nearby original sensors read 3 to 10 µg/m³, against 62 of 2,096 original sensors.",
+      if (has_pa_design) p("The result did not depend on the design of the outdoor sensor. Plantower changed its sensor around 2021, and counts of particles let us tell the two designs apart for outdoor PurpleAir monitors.",
+        paste0("The increase was ", pa_pts(pa_orig[1]), " points (95% CI ", pa_pts(pa_orig[2]), " to ", pa_pts(pa_orig[3]), ") in ", fmt(PAT(PA_ORIG, "EPA-corrected, all homes", "homes_both"), 0),
+               " homes whose outdoor monitor had the original design and ", pa_pts(pa_upd[1]), " points (", pa_pts(pa_upd[2]), " to ", pa_pts(pa_upd[3]), ") in ",
+               fmt(PAT(PA_UPD, "EPA-corrected, all homes", "homes_both"), 0), " homes with the updated design.")),
+      if (has_pa_gen) p(paste0("Outdoor sensors of the updated design read below 1 µg/m³ far more often: ", fmt(pa_upd_often, 0), " of ", fmt(PAG("PMS-U", "sensors"), 0),
+               " did so in at least a fifth of hours when nearby original sensors read 3 to 10 µg/m³, against ", fmt(pa_orig_often, 0), " of ", fmt(PAG("original", "sensors"), 0), " original sensors."),
         "The homes that rarely read near zero, where the increase was largest, are therefore probably mostly of the original design."),
-      note("PurpleAir indoor sensors could not yet be classified by design, and the PurpleAir archive has no continuous particle counts, so the estimate from particle numbers could not be repeated. Outdoor temperature came from the monitors' own sensors, less 4.4 °C."),
+      note("PurpleAir indoor sensors could not yet be classified by design, and the PurpleAir archive has no continuous particle counts, so the estimate from particle numbers could not be repeated. Outdoor temperature came from the monitors' own sensors, less 4.4 °C.")),
       h4(class = "mt-4", "Does indoor temperature regulation matter?"),
       p(pct(RG("United States", "pct_held")), " of U.S. homes and ", pct(RG("Europe", "pct_held")), " of European homes maintained relatively stable indoor temperatures on warm days.",
         " In U.S. homes the increase in infiltration was larger where indoor temperature followed outdoor temperature (", spts(RC("United States", "follows outdoor (0.4 or more)")),

@@ -1514,7 +1514,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "93ce0912349dfa7f5ab82ecafdae4cda"
+      "checksum": "e0c3a1894af5b9da7b91588b10a8dd3f"
     },
     "data/behaviour_groups.csv": {
       "checksum": "b89df2bcb38f0b6728c99161a1ed329b"
@@ -1532,7 +1532,7 @@
       "checksum": "dba2052417c19305196c91ba9f06008f"
     },
     "data/export_info.txt": {
-      "checksum": "de997faedfdb15fdbaf3ddea0eb2f3b8"
+      "checksum": "850a9d8c38e7abdbaa750c8957b02b5a"
     },
     "data/heat_country.csv": {
       "checksum": "371d4c75abe83b216410ddad38cc59e2"
@@ -1615,6 +1615,18 @@
     "data/paper_model_air_exchange.csv": {
       "checksum": "86dd012a0176a4447b62f3b61e5b41a6"
     },
+    "data/paper_pa_generation.csv": {
+      "checksum": "2db5dffa6bda8f696ad45e4c295b5af9"
+    },
+    "data/paper_pa_simulation.csv": {
+      "checksum": "6ad60ebfc43328880dba44c97f004cbb"
+    },
+    "data/paper_pa_temperature.csv": {
+      "checksum": "6519764ffa80f3a34bf2d52801d207cf"
+    },
+    "data/paper_pa_within_month.csv": {
+      "checksum": "334e4b49b2a7aea51625859f4bbca7c6"
+    },
     "data/paper_regulation.csv": {
       "checksum": "6af46ef867ebe3d5dbe18f8379365860"
     },
@@ -1670,7 +1682,7 @@
       "checksum": "656c1370746d24f9189b3e435c79e8ad"
     },
     "data/smoke_region_models.csv": {
-      "checksum": "df9e4319154c9b0c82cdc51dce27fbc2"
+      "checksum": "82986919764af81b8a0d86dcf4c9651d"
     },
     "data/smoke_se_asia_month.csv": {
       "checksum": "b2de8ef7298be8650abe90355f39a3c0"

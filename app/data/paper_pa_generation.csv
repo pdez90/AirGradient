@@ -1,0 +1,11 @@
+"table","subset","gen","sensors","comparison_hours","median_pct_hours_under_1","pct_sensors_often_under_1","median_ratio_to_neighbours","floor_group","pct_pms_u"
+"by generation","all sensors","PMS-U",250,810183,46.8,94.4,0.21,,
+"by generation","all sensors","original",2096,9611167,0.7,3,1,,
+"by generation","all sensors","unclassified",54,58460,1.1,18.5,0.98,,
+"by generation","first seen 2021-2022","PMS-U",214,721616,47.6,97.2,0.21,,
+"by generation","first seen 2021-2022","original",635,2314927,0.8,3.8,1,,
+"by generation","first seen 2021-2022","unclassified",23,21342,3.1,17.4,0.95,,
+"mix by floor group","all classified sensors",,298,,,,,"often under 1",79.2
+"mix by floor group","all classified sensors",,2048,,,,,"rarely under 1",0.7
+"mix by floor group","classified, first seen 2021-2022",,232,,,,,"often under 1",89.7
+"mix by floor group","classified, first seen 2021-2022",,617,,,,,"rarely under 1",1
